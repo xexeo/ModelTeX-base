@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>base-magic — Núcleo Comum da Família Diagram Magic</title>
+  <meta name="description" content="Núcleo compartilhado em LaTeX/TikZ dos pacotes de diagramas -magic: ajuste de figuras, nós, ligações, roteamento e posicionamento de rótulos.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/base-magic/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/base-magic/pt/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="./">
+        <img src="../favicon.svg" alt="base-magic icon">
+        <span>base<span class="suffix">-magic</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Visão Geral</a>
+        <a href="#languages">Linguagens</a>
+        <a href="#install">Instalação</a>
+        <a href="#family">Família</a>
+        <a class="nav-hub" href="https://xexeo.github.io/diagram-magic/pt/">✦ Diagram Magic</a>
+        <a href="https://github.com/xexeo/base-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <span class="lang-switch" aria-label="Language">
+          <a href="../">EN</a>
+          <a href="./" aria-current="page">PT-BR</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="../logo.png" alt="base-magic logo">
+        </div>
+        <div class="badges">
+          <span class="badge stable">Núcleo Compartilhado</span>
+          <span class="badge neutral">LaTeX / TikZ</span>
+          <span class="badge neutral">LPPL 1.3c</span>
+        </div>
+        <h1>O núcleo comum dos pacotes de diagramas -magic</h1>
+        <p class="lead">Não carrega nenhum pacote de diagrama por conta própria. Concentra apenas o que toda a família Diagram Magic compartilha: inclusão de figuras, nós e ligações base, roteamento e chaves universais de rótulo.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/base-magic" rel="noopener" target="_blank">Código no GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/diagram-magic/pt/">Catálogo Diagram Magic ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">O que é</h2>
+        <p class="sec-sub">Projetado para ser leve, previsível e compatível tanto com pdfLaTeX quanto com LuaLaTeX.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">Figuras</span>
+            <h3>Inclusão inteligente</h3>
+            <p><code>\diagramspath</code>, <code>\diagram[largura]{nome}</code> e <code>\diagramfit</code> reduzem figuras para caber na largura do texto sem nunca ampliá-las.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Roteamento</span>
+            <h3>Reto, curvo e ortogonal</h3>
+            <p><code>\bmagicNode</code> e <code>\bmagicLink</code> suportam rotas <code>straight</code>, <code>curved</code>, <code>hv</code> e <code>vh</code>.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Rótulos</span>
+            <h3>Chaves unificadas</h3>
+            <p><code>label pos</code>, <code>label at</code>, <code>label align</code> e <code>label rotate</code> — instaláveis em qualquer família com <code>\bmagicLabelInstall</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="languages">
+      <div class="wrap">
+        <h2 class="sec-title">Exemplo: nós, ligações e posição de rótulos</h2>
+        <p class="sec-sub">Todo rótulo de seta é desenhado sem caixa de fundo e pode ser posicionado em qualquer ponto do caminho.</p>
+        <pre><code>\usepackage{base-magic}
+
+\begin{tikzpicture}
+  \bmagicNode{a}{Alpha}
+  \bmagicNode[right=3cm of a]{b}{Beta}
+  \bmagicLink[label pos=n]{a}{b}{straight}
+  \bmagicLink[route=curved,label pos=s]{a}{b}{curved}
+\end{tikzpicture}</code></pre>
+        <div class="fig"><img src="../example.png" alt="Exemplo renderizado pelo base-magic"></div>
+        <table>
+          <thead><tr><th>Chave</th><th>Efeito</th></tr></thead>
+          <tbody>
+          <tr><td><code>label pos</code></td><td>n, s, e, w, ne, nw, se, sw — lado relativo à seta</td></tr>
+          <tr><td><code>label at</code></td><td>0 a 1 — posição fracionária ao longo da seta</td></tr>
+          <tr><td><code>label align</code></td><td>center, left, right, up, down — alinhamento da âncora do texto</td></tr>
+          <tr><td><code>label rotate</code></td><td>Rotaciona o rótulo para acompanhar a inclinação da seta</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Instalação e código-fonte</h2>
+        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>base-magic.dtx</code>. Execute <code>latex base-magic.ins</code> para gerar <code>base-magic.sty</code> e <code>lualatex base-magic.dtx</code> para compilar o manual. Funciona em pdfLaTeX e LuaLaTeX. Licença: LPPL 1.3c.</p>
+        <pre><code>latex base-magic.ins
+lualatex base-magic.dtx</code></pre>
+      </div>
+    </section>
+
+    <section id="family">
+      <div class="wrap">
+        <h2 class="sec-title">A família Diagram Magic</h2>
+        <p class="sec-sub">Todos os pacotes compartilham a mesma filosofia visual e o núcleo comum <code>base-magic</code>.</p>
+        <div class="family-pills">
+          <a class="family-pill hub" href="https://xexeo.github.io/diagram-magic/pt/">✦ Diagram Magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
+          <a class="family-pill" href="https://xexeo.github.io/er-magic/pt/">er-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/pt/">dfd-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/idef-magic/pt/">idef-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/pt/">pertcpm-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/aris-magic/pt/">aris-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/pt/">organograma-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/pt/">archmate-magic</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ai-note">
+    <div class="wrap">Por Geraldo Xexéo (PESC/COPPE/UFRJ). Declaração de uso de IA: pacote escrito por Claude Sonnet 5.5 via Claude Code (19/12/2026); página bilíngue aprimorada com auxílio de IA; revisão humana pendente.</div>
+  </div>
+
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>

@@ -1,25 +1,140 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>base-magic: common core of the -magic diagram packages</title>
-<meta name="description" content="base-magic: nodes, links, routing and arrow-label positioning shared by bpmnx, uml-magic, er-magic and the other -magic packages.">
-<style>:root{--ink:#1b2a4a;--accent:#4F5D75;--bg:#fafaff;--line:#dcdcee}body{margin:0;font:17px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}header{padding-top:36px;text-align:center}.btn{display:inline-block;margin:.3rem;padding:.6rem 1.1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}h2{margin-top:2rem;border-bottom:2px solid var(--line)}pre{background:#fff;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:6px}footer{padding:30px 20px 50px;font-size:.9rem;color:#555}</style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
-<body><header><img src="logo.png" width="160" alt="base-magic logo"><h1>base-magic</h1>
-<p>The common core of the <i>-magic</i> diagram packages for LaTeX and TikZ.</p>
-<a class="btn" href="https://github.com/xexeo/base-magic">Source on GitHub</a></header>
-<main><h2>What it holds</h2>
-<p>It loads no diagram package. It holds only what many of them do the same way: the folder of figures and <code>\diagram</code>; nodes and links with straight, curved or orthogonal routes; and the label keys for the text of any arrow.</p>
-<h2>Example: nodes, links and label positions</h2>
-<pre><code>\usepackage{base-magic}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>base-magic — Common Core of the Diagram Magic Family</title>
+  <meta name="description" content="Shared LaTeX/TikZ core for the -magic diagram packages: figure sizing, nodes, links, routing and arrow-label positioning.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/base-magic/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/base-magic/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="./">
+        <img src="favicon.svg" alt="base-magic icon">
+        <span>base<span class="suffix">-magic</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#languages">Languages</a>
+        <a href="#install">Install</a>
+        <a href="#family">Family</a>
+        <a class="nav-hub" href="https://xexeo.github.io/diagram-magic/">✦ Diagram Magic</a>
+        <a href="https://github.com/xexeo/base-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page">EN</a>
+          <a href="pt/">PT-BR</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="logo.png" alt="base-magic logo">
+        </div>
+        <div class="badges">
+          <span class="badge stable">Core Library</span>
+          <span class="badge neutral">LaTeX / TikZ</span>
+          <span class="badge neutral">LPPL 1.3c</span>
+        </div>
+        <h1>The common core of the -magic diagram packages</h1>
+        <p class="lead">Loads no diagram package of its own. Factors out what every Diagram Magic package shares: figure inclusion, base nodes and links, routing styles and universal arrow-label positioning.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/base-magic" rel="noopener" target="_blank">Source on GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/diagram-magic/">Diagram Magic Catalog ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">What it is</h2>
+        <p class="sec-sub">Designed to be lightweight, predictable and compatible with both pdfLaTeX and LuaLaTeX.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">Figures</span>
+            <h3>Smart figure inclusion</h3>
+            <p><code>\diagramspath</code>, <code>\diagram[width]{name}</code> and <code>\diagramfit</code> shrink diagrams to fit text width without ever enlarging them.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Routing</span>
+            <h3>Straight, curved & orthogonal</h3>
+            <p>Base <code>\bmagicNode</code> and <code>\bmagicLink</code> support <code>straight</code>, <code>curved</code>, <code>hv</code> and <code>vh</code> routes.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Arrow Labels</span>
+            <h3>Unified label keys</h3>
+            <p><code>label pos</code>, <code>label at</code>, <code>label align</code> and <code>label rotate</code> — installed in any key family via <code>\bmagicLabelInstall</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="languages">
+      <div class="wrap">
+        <h2 class="sec-title">Example: nodes, links and label positions</h2>
+        <p class="sec-sub">Every arrow label renders cleanly without a background box and can be positioned anywhere along the path.</p>
+        <pre><code>\usepackage{base-magic}
+
 \begin{tikzpicture}
-  \bmagicNode{a}{Alpha}\bmagicNode[right=3cm of a]{b}{Beta}
+  \bmagicNode{a}{Alpha}
+  \bmagicNode[right=3cm of a]{b}{Beta}
   \bmagicLink[label pos=n]{a}{b}{straight}
   \bmagicLink[route=curved,label pos=s]{a}{b}{curved}
 \end{tikzpicture}</code></pre>
-<p><img src="example.png" alt="rendered example" style="max-width:100%;background:#fff;border:1px solid var(--line);padding:8px"></p>
-<h2>Label keys</h2>
-<p><code>label pos</code> (n, s, e, w, ne, nw, se, sw), <code>label at</code> (0 to 1 along the arrow), <code>label align</code> (center, left, right, up, down), <code>label rotate</code>. The text never has a background.</p>
-<h2>Used by</h2><p><a href="https://xexeo.github.io/bpmnx/">bpmnx</a>, <a href="https://xexeo.github.io/uml-magic/">uml-magic</a>, <a href="https://xexeo.github.io/er-magic/">er-magic</a>, and the packages being written.</p>
-</main>
-<footer>By Geraldo Xexéo, PESC/COPPE/UFRJ. Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5) through Claude Code, 2026-12-19; human review pending.</footer>
-<script src="https://xexeo.github.io/assets/footer.js" defer></script></body></html>
+        <div class="fig"><img src="example.png" alt="Rendered example from base-magic"></div>
+        <table>
+          <thead><tr><th>Key</th><th>Effect</th></tr></thead>
+          <tbody>
+          <tr><td><code>label pos</code></td><td>n, s, e, w, ne, nw, se, sw — compass side relative to the arrow</td></tr>
+          <tr><td><code>label at</code></td><td>0 to 1 — fractional position along the arrow path</td></tr>
+          <tr><td><code>label align</code></td><td>center, left, right, up, down — text anchor alignment</td></tr>
+          <tr><td><code>label rotate</code></td><td>Rotates the label to follow the slope of the arrow</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Install & source</h2>
+        <p class="sec-sub">Everything comes from one literate source, <code>base-magic.dtx</code>. Run <code>latex base-magic.ins</code> to generate <code>base-magic.sty</code>, and <code>lualatex base-magic.dtx</code> to typeset the manual. Works with pdfLaTeX and LuaLaTeX. License: LPPL 1.3c.</p>
+        <pre><code>latex base-magic.ins
+lualatex base-magic.dtx</code></pre>
+      </div>
+    </section>
+
+    <section id="family">
+      <div class="wrap">
+        <h2 class="sec-title">The Diagram Magic family</h2>
+        <p class="sec-sub">All packages share the same visual design language and the common <code>base-magic</code> core.</p>
+        <div class="family-pills">
+          <a class="family-pill hub" href="https://xexeo.github.io/diagram-magic/">✦ Diagram Magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
+          <a class="family-pill" href="https://xexeo.github.io/er-magic/">er-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/">dfd-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/idef-magic/">idef-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/">pertcpm-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/aris-magic/">aris-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/">organograma-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/">archmate-magic</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ai-note">
+    <div class="wrap">By Geraldo Xexéo (PESC/COPPE/UFRJ). Declaration of AI use: package written by Claude Sonnet 5.5 through Claude Code (2026-12-19); bilingual web page redesigned with AI assistance; human review pending.</div>
+  </div>
+
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>
