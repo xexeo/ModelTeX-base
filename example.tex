@@ -1,15 +1,10 @@
 \documentclass{article}
-\usepackage[brazilian]{babel}
 \usepackage{base-magic}
-\usepackage[colors]{bpmnx}
-\usepackage[colors]{umlmagic}
 \begin{document}
-\begin{center}\diagramfit{%
+\diagramfit{%
 \begin{tikzpicture}
-\node[bpmn start event] (s) at (0,0) {};
-\node[bpmn task] (t) at (2.4,0) {Tarefa};
-\node[bpmn end event] (e) at (4.6,0) {};
-\draw[bpmn sequence flow] (s) -- (t);
-\draw[bpmn sequence flow] (t) -- (e);
-\end{tikzpicture}}\end{center}
+  \bmagicNode{a}{Alpha}\bmagicNode[right=3cm of a]{b}{Beta}
+  \bmagicLink[label pos=n]{a}{b}{straight}
+  \bmagicLink[route=curved,label pos=s]{a}{b}{curved}
+\end{tikzpicture}}
 \end{document}
