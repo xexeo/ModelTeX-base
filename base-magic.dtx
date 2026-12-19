@@ -109,7 +109,7 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{base-magic}[2026/12/19 v0.3.1 common core of the -magic diagram packages]
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.2 common core of the -magic diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -201,7 +201,7 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 \def\bmagic@r@hv{-|}\def\bmagic@r@vh{|-}
 \newcommand\bmagicLink[4][]{%
   \begingroup
-  \bmagicLabelReset\let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
+  \let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
   \pgfqkeys{/bmagic/link}{#1}%
   \def\bmagic@tmpa{#4}%
   \ifx\bmagic@tmpa\@empty
