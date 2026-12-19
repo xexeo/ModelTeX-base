@@ -2,7 +2,7 @@
 
 # base-magic
 
-Common core of the *-magic* family of LaTeX diagram packages ([bpmnx](https://github.com/xexeo/bpmnx), [uml-magic](https://github.com/xexeo/uml-magic), [er-magic](https://github.com/xexeo/er-magic), dfd-magic, idef-magic, pertcpm-magic, aris-magic, organograma-magic, archmate-magic).
+Common core of the *-magic* family of LaTeX diagram packages ([bpmnx](https://github.com/xexeo/bpmnx), [uml-magic](https://github.com/xexeo/uml-magic), [er-magic](https://github.com/xexeo/er-magic), dfd-magic, idef-magic, pertcpm-magic, aris-magic, organogram-magic, archmate-magic).
 
 `base-magic` **does not load any diagram package**. It holds only what many of them do the same way, factored out once:
 
