@@ -109,7 +109,7 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{base-magic}[2026/12/19 v0.3.2 common core of the -magic diagram packages]
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.3 common core of the -magic diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -199,17 +199,31 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 \def\bmagic@r@straight{--}
 \def\bmagic@r@curved{to[bend left=\bmagic@bend]}
 \def\bmagic@r@hv{-|}\def\bmagic@r@vh{|-}
+% An id may carry an anchor: \texttt{b.west}, \texttt{b.w}, \texttt{b.ne}. The short forms
+% n, s, e, w, ne, nw, se, sw are mapped to the TikZ anchors. \cs{bmagicAnchor}\marg{cs}\marg{id}
+% leaves the normalised id in \meta{cs}; every family of the Magic collection uses it.
+\def\bmagic@an@n{north}\def\bmagic@an@s{south}\def\bmagic@an@e{east}\def\bmagic@an@w{west}
+\def\bmagic@an@ne{north east}\def\bmagic@an@nw{north west}
+\def\bmagic@an@se{south east}\def\bmagic@an@sw{south west}
+\def\bmagic@anspl#1#2.#3.#4\@nil{%
+  \def\bmagic@tmpb{#3}%
+  \ifx\bmagic@tmpb\@empty\edef#1{#2}\else
+    \@ifundefined{bmagic@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname bmagic@an@#3\endcsname}}\fi}
+\newcommand\bmagicAnchor[2]{\edef\bmagic@tmpc{#2..}\expandafter\bmagic@anspl\expandafter#1\bmagic@tmpc\@nil}
+\def\bmagic@ansplname#1#2.#3\@nil{\edef#1{#2}}
+\newcommand\bmagicAnchorName[2]{\edef\bmagic@tmpc{#2..}\expandafter\bmagic@ansplname\expandafter#1\bmagic@tmpc\@nil}
 \newcommand\bmagicLink[4][]{%
   \begingroup
   \let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
   \pgfqkeys{/bmagic/link}{#1}%
+  \bmagicAnchor\bmagic@fa{#2}\bmagicAnchor\bmagic@fb{#3}%
   \def\bmagic@tmpa{#4}%
   \ifx\bmagic@tmpa\@empty
     \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
-      (#2) \bmagic@path\space (#3);}%
+      (\bmagic@fa) \bmagic@path\space (\bmagic@fb);}%
   \else
     \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
-      (#2) \bmagic@path\space node[bmagic label,above,\bmagicLabelKeys]{\unexpanded{#4}} (#3);}%
+      (\bmagic@fa) \bmagic@path\space node[bmagic label,above,\bmagicLabelKeys]{\unexpanded{#4}} (\bmagic@fb);}%
   \fi
   \bmagic@do
   \endgroup}
