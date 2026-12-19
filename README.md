@@ -1,4 +1,6 @@
-# base-diagrams
+![base-magic logo](logo.png)
+
+# base-magic
 
 Common core for the LaTeX diagram packages of the same family:
 
@@ -13,9 +15,9 @@ one command to include a figure that works the same for every family.
 ## Usage
 
 ```latex
-\usepackage{base-diagrams}              % loads bpmnx and umlmagic, with colors
-\usepackage[nouml]{base-diagrams}       % only bpmnx
-\usepackage[nocolors]{base-diagrams}    % black and white
+\usepackage{base-magic}              % loads bpmnx and umlmagic, with colors
+\usepackage[nouml]{base-magic}       % only bpmnx
+\usepackage[nocolors]{base-magic}    % black and white
 
 \setdiagramspath{Diagramas/}            % default
 \diagram[0.8\linewidth]{bpmn-credito}   % inputs Diagramas/bpmn-credito.tex
@@ -29,7 +31,7 @@ Requires `bpmnx` >= 1.0.1 (the 1.0.0 release fails with the TikZ `babel` library
 
 ## Install
 
-Copy `base-diagrams.sty` (and the `.sty`/`.code.tex`/`.lua` of `bpmnx` and `umlmagic`) into the project folder.
+Copy `base-magic.sty` (and the `.sty`/`.code.tex`/`.lua` of `bpmnx` and `umlmagic`) into the project folder.
 
 License: LPPL 1.3c or later. Author: Geraldo Xexéo (PESC/COPPE/UFRJ).
 

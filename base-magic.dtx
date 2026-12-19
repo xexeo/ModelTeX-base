@@ -85,6 +85,13 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 % \end{description}
 % The text never has a background: to avoid a line through the text, move it with these keys.
 %
+% \section{Nodes and links}
+% \DescribeMacro{\bmagicNode}\cs{bmagicNode}\oarg{options}\marg{name}\marg{text} draws a box with the
+% text in the middle. \DescribeMacro{\bmagicLink}\cs{bmagicLink}\oarg{options}\marg{from}\marg{to}\marg{text}
+% draws an arrow with optional text. The option \texttt{route} is \texttt{straight}, \texttt{curved}
+% (with \texttt{bend}), \texttt{hv} or \texttt{vh} (orthogonal), and the four label keys apply.
+% A package picks its default route with \DescribeMacro{\bmagicDefaultRoute}\cs{bmagicDefaultRoute}\marg{route}.
+%
 % \section{For the authors of packages}
 % A package installs the keys in the key family of its arrows with
 % \DescribeMacro{\bmagicLabelInstall}\cs{bmagicLabelInstall}\marg{family}, clears them before
@@ -102,9 +109,10 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{base-magic}[2026/12/19 v0.2.0 common core of the -magic diagram packages]
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.0 common core of the -magic diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
 %    \end{macrocode}
 % \subsection{Folder and fitting}
 %    \begin{macrocode}
@@ -161,6 +169,52 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
   \ifx\bmagic@lrot\@empty\else,rotate=\bmagic@lrot\fi}
 \newcommand\bmagicIfLabelPos[3]{%
   \def\bmagic@tmpa{#1}\ifx\bmagic@lposname\bmagic@tmpa#2\else#3\fi}
+%    \end{macrocode}
+% \subsection{Nodes and links}
+% Almost every diagram of the family is a graph: boxes with a name inside, joined by
+% arrows. \cs{bmagicLink} draws one arrow; its \texttt{route} is \texttt{straight},
+% \texttt{curved}, \texttt{hv} (horizontal then vertical) or \texttt{vh}. A package chooses its
+% own default with \cs{bmagicDefaultRoute} (a DFD is drawn with curved arrows, most others with
+% straight ones).
+%    \begin{macrocode}
+\tikzset{
+  bmagic node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  bmagic link/.style={draw,-{Stealth[length=2.2mm]}},
+  bmagic label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\bmagic@defroute{straight}
+\newcommand\bmagicDefaultRoute[1]{\def\bmagic@defroute{#1}}
+\def\bmagic@route{}\def\bmagic@bend{20}\def\bmagic@lstyle{}
+\newcommand\bmagic@setroute[1]{\def\bmagic@route{#1}}
+\pgfqkeys{/bmagic/link}{%
+  route/.code={\bmagic@setroute{#1}},
+  bend/.store in=\bmagic@bend,
+  style/.store in=\bmagic@lstyle,
+  .unknown/.code={\expandafter\def\expandafter\bmagic@lstyle\expandafter{\bmagic@lstyle,\pgfkeyscurrentname=#1}}}
+\bmagicLabelInstall{/bmagic/link}
+\def\bmagic@path{%
+  \@ifundefined{bmagic@r@\bmagic@route}%
+    {\PackageError{base-magic}{Unknown route `\bmagic@route' (use straight, curved, hv, vh)}{}--}%
+    {\csname bmagic@r@\bmagic@route\endcsname}}
+\def\bmagic@r@straight{--}
+\def\bmagic@r@curved{to[bend left=\bmagic@bend]}
+\def\bmagic@r@hv{-|}\def\bmagic@r@vh{|-}
+\newcommand\bmagicLink[4][]{%
+  \begingroup
+  \bmagicLabelReset\let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
+  \pgfqkeys{/bmagic/link}{#1}%
+  \def\bmagic@tmpa{#4}%
+  \ifx\bmagic@tmpa\@empty
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (#2) \bmagic@path\space (#3);}%
+  \else
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (#2) \bmagic@path\space node[bmagic label,\bmagicLabelKeys]{\unexpanded{#4}} (#3);}%
+  \fi
+  \bmagic@do
+  \endgroup}
+% \bmagicNode[<options>]{<name>}{<text>}: a box with its name in the middle
+\newcommand\bmagicNode[3][]{\node[bmagic node,#1] (#2) {#3};}
 %    \end{macrocode}
 % \iffalse
 %</package>

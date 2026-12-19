@@ -12,9 +12,10 @@
 %% GENERATED FILE: do not edit; change base-magic.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{base-magic}[2026/12/19 v0.2.0 common core of the -magic diagram packages]
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.0 common core of the -magic diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \newcommand*\diagramspath{Diagramas/}
 \newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
 \newsavebox\bmagic@box
@@ -65,6 +66,43 @@
   \ifx\bmagic@lrot\@empty\else,rotate=\bmagic@lrot\fi}
 \newcommand\bmagicIfLabelPos[3]{%
   \def\bmagic@tmpa{#1}\ifx\bmagic@lposname\bmagic@tmpa#2\else#3\fi}
+\tikzset{
+  bmagic node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  bmagic link/.style={draw,-{Stealth[length=2.2mm]}},
+  bmagic label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\bmagic@defroute{straight}
+\newcommand\bmagicDefaultRoute[1]{\def\bmagic@defroute{#1}}
+\def\bmagic@route{}\def\bmagic@bend{20}\def\bmagic@lstyle{}
+\newcommand\bmagic@setroute[1]{\def\bmagic@route{#1}}
+\pgfqkeys{/bmagic/link}{%
+  route/.code={\bmagic@setroute{#1}},
+  bend/.store in=\bmagic@bend,
+  style/.store in=\bmagic@lstyle,
+  .unknown/.code={\expandafter\def\expandafter\bmagic@lstyle\expandafter{\bmagic@lstyle,\pgfkeyscurrentname=#1}}}
+\bmagicLabelInstall{/bmagic/link}
+\def\bmagic@path{%
+  \@ifundefined{bmagic@r@\bmagic@route}%
+    {\PackageError{base-magic}{Unknown route `\bmagic@route' (use straight, curved, hv, vh)}{}--}%
+    {\csname bmagic@r@\bmagic@route\endcsname}}
+\def\bmagic@r@straight{--}
+\def\bmagic@r@curved{to[bend left=\bmagic@bend]}
+\def\bmagic@r@hv{-|}\def\bmagic@r@vh{|-}
+\newcommand\bmagicLink[4][]{%
+  \begingroup
+  \bmagicLabelReset\let\bmagic@route\bmagic@defroute\def\bmagic@lstyle{}%
+  \pgfqkeys{/bmagic/link}{#1}%
+  \def\bmagic@tmpa{#4}%
+  \ifx\bmagic@tmpa\@empty
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (#2) \bmagic@path\space (#3);}%
+  \else
+    \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
+      (#2) \bmagic@path\space node[bmagic label,\bmagicLabelKeys]{\unexpanded{#4}} (#3);}%
+  \fi
+  \bmagic@do
+  \endgroup}
+\newcommand\bmagicNode[3][]{\node[bmagic node,#1] (#2) {#3};}
 \endinput
 %%
 %% End of file `base-magic.sty'.
