@@ -109,7 +109,7 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{base-magic}[2026/12/19 v0.3.0 common core of the -magic diagram packages]
+\ProvidesPackage{base-magic}[2026/12/19 v0.3.1 common core of the -magic diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -209,7 +209,7 @@ GENERATED FILE: do not edit; change base-magic.dtx instead.
       (#2) \bmagic@path\space (#3);}%
   \else
     \edef\bmagic@do{\noexpand\draw[bmagic link\ifx\bmagic@lstyle\@empty\else,\bmagic@lstyle\fi]
-      (#2) \bmagic@path\space node[bmagic label,\bmagicLabelKeys]{\unexpanded{#4}} (#3);}%
+      (#2) \bmagic@path\space node[bmagic label,above,\bmagicLabelKeys]{\unexpanded{#4}} (#3);}%
   \fi
   \bmagic@do
   \endgroup}
