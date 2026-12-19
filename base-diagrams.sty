@@ -1,0 +1,51 @@
+%% base-diagrams -- common core for diagram packages (bpmnx, umlmagic, and future ones)
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{base-diagrams}[2026/12/19 v0.1.0 common core for diagram packages]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\RequirePackage{xkeyval}
+
+% Diagram families. Each one is a separate package; add new families here
+% (er, dfd, idef, epc, ...) as they are written.
+\newif\ifbdiag@bpmn \bdiag@bpmntrue
+\newif\ifbdiag@uml  \bdiag@umltrue
+\newif\ifbdiag@colors \bdiag@colorstrue
+\DeclareOptionX{bpmn}{\bdiag@bpmntrue}
+\DeclareOptionX{nobpmn}{\bdiag@bpmnfalse}
+\DeclareOptionX{uml}{\bdiag@umltrue}
+\DeclareOptionX{nouml}{\bdiag@umlfalse}
+\DeclareOptionX{colors}{\bdiag@colorstrue}
+\DeclareOptionX{nocolors}{\bdiag@colorsfalse}
+\ProcessOptionsX\relax
+
+\ifbdiag@colors
+  \ifbdiag@bpmn\RequirePackage[colors]{bpmnx}\fi
+  \ifbdiag@uml\RequirePackage[colors]{umlmagic}\fi
+\else
+  \ifbdiag@bpmn\RequirePackage{bpmnx}\fi
+  \ifbdiag@uml\RequirePackage{umlmagic}\fi
+\fi
+
+% Folder with the diagram sources (one .tex per figure, each a tikzpicture or
+% an umldiagram/bpmn environment). Must end with a slash.
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+
+% \diagramfit[<width>]{<material>}: shrinks the material to <width> only when it
+% is wider (never enlarges). Works for any diagram family.
+\newsavebox\bdiag@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\bdiag@box{#2}%
+  \ifdim\wd\bdiag@box>#1\relax
+    \resizebox{#1}{!}{\usebox\bdiag@box}%
+  \else
+    \usebox\bdiag@box
+  \fi
+  \endgroup}
+
+% \diagram[<width>]{<name>}: inputs \diagramspath<name>.tex, fitted to <width>.
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+\endinput

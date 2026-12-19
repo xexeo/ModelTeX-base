@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage[brazilian]{babel}
+\usepackage{base-diagrams}
+\begin{document}
+\begin{center}\diagramfit{%
+\begin{tikzpicture}
+\node[bpmn start event] (s) at (0,0) {};
+\node[bpmn task] (t) at (2.4,0) {Tarefa};
+\node[bpmn end event] (e) at (4.6,0) {};
+\draw[bpmn sequence flow] (s) -- (t);
+\draw[bpmn sequence flow] (t) -- (e);
+\end{tikzpicture}}\end{center}
+
+\begin{center}\diagramfit{%
+\begin{umldiagram}
+  \Actor[at={(0,0)}]{a}{Ator}
+  \UseCase[at={(4,0)}]{u}{Caso de Uso}
+  \Association{a -- u}
+\end{umldiagram}}\end{center}
+\end{document}
