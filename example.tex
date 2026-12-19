@@ -1,10 +1,10 @@
 \documentclass{article}
-\usepackage{base-magic}
+\usepackage{modeltex-base}
 \begin{document}
 \diagramfit{%
 \begin{tikzpicture}
-  \bmagicNode{a}{Alpha}\bmagicNode[right=3cm of a]{b}{Beta}
-  \bmagicLink[label pos=n]{a}{b}{straight}
-  \bmagicLink[route=curved,label pos=s]{a}{b}{curved}
+  \modeltexNode{a}{Alpha}\modeltexNode[right=3cm of a]{b}{Beta}
+  \modeltexLink[label pos=n]{a}{b}{straight}
+  \modeltexLink[route=curved,label pos=s]{a}{b}{curved}
 \end{tikzpicture}}
 \end{document}

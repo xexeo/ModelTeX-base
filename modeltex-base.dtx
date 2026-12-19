@@ -1,0 +1,269 @@
+% \iffalse meta-comment
+%
+% modeltex-base.dtx -- common core of the ModelTeX diagram packages
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Compile this file (lualatex modeltex-base.dtx, or pdflatex modeltex-base.dtx) to
+% generate the package modeltex-base.sty and this manual (modeltex-base.ins is written by hand).
+% Everything is generated from this file: do not edit the .sty.
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+modeltex-base -- common core of the ModelTeX diagram packages
+Copyright (C) 2026 Geraldo Xexéo
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change modeltex-base.dtx instead.
+
+\endpreamble
+\generate{\file{modeltex-base.sty}{\from{modeltex-base.dtx}{package}}}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{modeltex-base}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-base.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-base.sty}
+% \title{The \textsf{modeltex-base} package\thanks{This document corresponds to
+%   \textsf{modeltex-base}~\fileversion, dated~\filedate.}}
+% \author{Geraldo Xexéo\\ PESC/COPPE/UFRJ}
+% \date{19 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-base} is the common core of the family of diagram packages that
+% use the prefix \emph{modeltex-} (\textsf{modeltex-bpmn} for BPMN, \textsf{modeltex-uml} for UML,
+% and the ones for E-R, DFD, IDEF, PERT/CPM, ARIS, ArchiMate and organization
+% charts). It holds what every package of the family does in the same way: the folder
+% where the figures live, the command that includes a figure fitted to the text
+% width, and the options that position the text of an arrow.
+% \end{abstract}
+%
+% \section{Including a figure}
+% Each figure is a file in the folder \cs{diagramspath} (default \texttt{Diagramas/}),
+% whose content is a \texttt{tikzpicture} or an environment of one of the packages.
+% \DescribeMacro{\diagram}\verb|\diagram[|\meta{width}\verb|]{|\meta{name}\verb|}|
+% inputs \meta{name}\texttt{.tex} from that folder and shrinks it to \meta{width}
+% (default \cs{linewidth}) when it is wider; it never enlarges.
+% \DescribeMacro{\diagramfit}\cs{diagramfit}\oarg{width}\marg{material} does the same
+% to any material, and \DescribeMacro{\setdiagramspath}\cs{setdiagramspath}\marg{folder}
+% changes the folder.
+%
+% \section{The text of an arrow}
+% Every arrow with text, in every package of the family, takes the same four keys:
+% \begin{description}
+% \item[\texttt{label pos}] \texttt{n}, \texttt{s}, \texttt{e}, \texttt{w}, \texttt{ne},
+%   \texttt{nw}, \texttt{se} or \texttt{sw}: the side of the arrow where the text goes;
+% \item[\texttt{label at}] a number from 0 to 1: the point of the arrow that the text refers
+%   to (the default, 0.5, is the middle);
+% \item[\texttt{label align}] \texttt{center} (default), \texttt{left}, \texttt{right},
+%   \texttt{up} or \texttt{down}: how the text extends from that point;
+% \item[\texttt{label rotate}] an angle in degrees.
+% \end{description}
+% The text never has a background: to avoid a line through the text, move it with these keys.
+%
+% \section{Nodes and links}
+% \DescribeMacro{\modeltexNode}\cs{modeltexNode}\oarg{options}\marg{name}\marg{text} draws a box with the
+% text in the middle. \DescribeMacro{\modeltexLink}\cs{modeltexLink}\oarg{options}\marg{from}\marg{to}\marg{text}
+% draws an arrow with optional text. The option \texttt{route} is \texttt{straight}, \texttt{curved}
+% (with \texttt{bend}), \texttt{hv} or \texttt{vh} (orthogonal), and the four label keys apply.
+% A package picks its default route with \DescribeMacro{\modeltexDefaultRoute}\cs{modeltexDefaultRoute}\marg{route}.
+%
+% \section{For the authors of packages}
+% A package installs the keys in the key family of its arrows with
+% \DescribeMacro{\modeltexLabelInstall}\cs{modeltexLabelInstall}\marg{family}, clears them before
+% each arrow with \DescribeMacro{\modeltexLabelReset}\cs{modeltexLabelReset}, and when it draws the
+% text asks \DescribeMacro{\modeltexIfLabelGiven}\cs{modeltexIfLabelGiven}\marg{given}\marg{not given}
+% and uses \DescribeMacro{\modeltexLabelKeys}\cs{modeltexLabelKeys} as the options of the text node.
+% \DescribeMacro{\modeltexIfLabelPos}\cs{modeltexIfLabelPos}\marg{name}\marg{yes}\marg{no}
+% tells whether \texttt{label pos} is exactly \meta{name}.
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-base}[2026/12/19 v0.4.0 common core of the ModelTeX diagram packages]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+%    \end{macrocode}
+% \subsection{Folder and fitting}
+%    \begin{macrocode}
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+\newsavebox\modeltex@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\modeltex@box{#2}%
+  \ifdim\wd\modeltex@box>#1\relax
+    \resizebox{#1}{!}{\usebox\modeltex@box}%
+  \else
+    \usebox\modeltex@box
+  \fi
+  \endgroup}
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+%    \end{macrocode}
+% \subsection{The text of an arrow}
+%    \begin{macrocode}
+\def\modeltex@pos@n{above}\def\modeltex@pos@s{below}
+\def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
+\def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
+\def\modeltex@pos@se{below right}\def\modeltex@pos@sw{below left}
+\def\modeltex@align@center{anchor=center}\def\modeltex@align@left{anchor=east}
+\def\modeltex@align@right{anchor=west}\def\modeltex@align@up{anchor=south}
+\def\modeltex@align@down{anchor=north}
+\def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}
+\def\modeltex@lalign{}\def\modeltex@lrot{}
+\newcommand\modeltexLabelReset{%
+  \def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}%
+  \def\modeltex@lalign{}\def\modeltex@lrot{}}
+\newcommand\modeltex@setpos[1]{%
+  \@ifundefined{modeltex@pos@#1}%
+    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\def\modeltex@lposname{#1}%
+     \expandafter\let\expandafter\modeltex@lpos\csname modeltex@pos@#1\endcsname}}
+\newcommand\modeltex@setalign[1]{%
+  \@ifundefined{modeltex@align@#1}%
+    {\PackageError{modeltex-base}{Unknown label align `#1' (use center, left, right, up, down)}{}}%
+    {\expandafter\let\expandafter\modeltex@lalign\csname modeltex@align@#1\endcsname}}
+\newcommand\modeltexLabelInstall[1]{%
+  \pgfqkeys{#1}{%
+    label pos/.code={\modeltex@setpos{##1}},
+    label at/.store in=\modeltex@lat,
+    label align/.code={\modeltex@setalign{##1}},
+    label rotate/.store in=\modeltex@lrot}}
+\newcommand\modeltexIfLabelGiven[2]{%
+  \ifx\modeltex@lpos\@empty\ifx\modeltex@lat\@empty\ifx\modeltex@lalign\@empty
+  \ifx\modeltex@lrot\@empty#2\else#1\fi\else#1\fi\else#1\fi\else#1\fi}
+\newcommand\modeltexLabelKeys{%
+  \ifx\modeltex@lat\@empty pos=0.5\else pos=\modeltex@lat\fi
+  \ifx\modeltex@lpos\@empty\else,\modeltex@lpos\fi
+  \ifx\modeltex@lalign\@empty\else,\modeltex@lalign\fi
+  \ifx\modeltex@lrot\@empty\else,rotate=\modeltex@lrot\fi}
+\newcommand\modeltexIfLabelPos[3]{%
+  \def\modeltex@tmpa{#1}\ifx\modeltex@lposname\modeltex@tmpa#2\else#3\fi}
+%    \end{macrocode}
+% \subsection{Nodes and links}
+% Almost every diagram of the family is a graph: boxes with a name inside, joined by
+% arrows. \cs{modeltexLink} draws one arrow; its \texttt{route} is \texttt{straight},
+% \texttt{curved}, \texttt{hv} (horizontal then vertical) or \texttt{vh}. A package chooses its
+% own default with \cs{modeltexDefaultRoute} (a DFD is drawn with curved arrows, most others with
+% straight ones).
+%    \begin{macrocode}
+\tikzset{
+  modeltex node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  modeltex link/.style={draw,-{Stealth[length=2.2mm]}},
+  modeltex label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\modeltex@defroute{straight}
+\newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
+\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@lstyle{}
+\newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
+\pgfqkeys{/modeltex/link}{%
+  route/.code={\modeltex@setroute{#1}},
+  bend/.store in=\modeltex@bend,
+  style/.store in=\modeltex@lstyle,
+  .unknown/.code={\expandafter\def\expandafter\modeltex@lstyle\expandafter{\modeltex@lstyle,\pgfkeyscurrentname=#1}}}
+\modeltexLabelInstall{/modeltex/link}
+\def\modeltex@path{%
+  \@ifundefined{modeltex@r@\modeltex@route}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh)}{}--}%
+    {\csname modeltex@r@\modeltex@route\endcsname}}
+\def\modeltex@r@straight{--}
+\def\modeltex@r@curved{to[bend left=\modeltex@bend]}
+\def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+% An id may carry an anchor: \texttt{b.west}, \texttt{b.w}, \texttt{b.ne}. The short forms
+% n, s, e, w, ne, nw, se, sw are mapped to the TikZ anchors. \cs{modeltexAnchor}\marg{cs}\marg{id}
+% leaves the normalised id in \meta{cs}; every package of the ModelTeX family uses it.
+\def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
+\def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
+\def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
+\def\modeltex@anspl#1#2.#3.#4\@nil{%
+  \def\modeltex@tmpb{#3}%
+  \ifx\modeltex@tmpb\@empty\edef#1{#2}\else
+    \@ifundefined{modeltex@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname modeltex@an@#3\endcsname}}\fi}
+\newcommand\modeltexAnchor[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil}
+\def\modeltex@ansplname#1#2.#3\@nil{\edef#1{#2}}
+\newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
+\newcommand\modeltexLink[4][]{%
+  \begingroup
+  \let\modeltex@route\modeltex@defroute\def\modeltex@lstyle{}%
+  \pgfqkeys{/modeltex/link}{#1}%
+  \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
+  \def\modeltex@tmpa{#4}%
+  \ifx\modeltex@tmpa\@empty
+    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
+      (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+  \else
+    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
+      (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+  \fi
+  \modeltex@do
+  \endgroup}
+% \modeltexNode[<options>]{<name>}{<text>}: a box with its name in the middle
+\newcommand\modeltexNode[3][]{\node[modeltex node,#1] (#2) {#3};}
+%    \end{macrocode}
+% \subsection{Making a node from the keys of the easy language}
+% Every easy language of the family draws elements with the same keys: \texttt{at=} (a coordinate), \texttt{number=}, \texttt{color=} (fill) and any TikZ key.
+% \cs{modeltexMake}\marg{style}\marg{keys}\marg{id}\marg{text} reads them and draws the node; the number is left in \cs{modeltexNum} for a \texttt{path picture}
+% (a label in the corner of the box). \texttt{modeltexpicture} is a plain \texttt{tikzpicture} that every package may use for its environments.
+%    \begin{macrocode}
+\def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}\def\modeltexNum{}
+\pgfqkeys{/modeltex/make}{at/.store in=\modeltex@at,number/.store in=\modeltex@num,color/.store in=\modeltex@col,
+  .unknown/.code={\edef\modeltex@rest{\modeltex@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\newcommand\modeltexMake[4]{%
+  \begingroup
+  \def\modeltex@at{(0,0)}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}%
+  \pgfqkeys{/modeltex/make}{#2}%
+  \global\let\modeltexNum\modeltex@num
+  \edef\modeltex@do{\noexpand\node[#1\ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi\unexpanded\expandafter{\modeltex@rest}] (#3)
+    at \modeltex@at {\unexpanded{#4}};}%
+  \modeltex@do
+  \endgroup}
+\newenvironment{modeltexpicture}[1][]{\begingroup\tikzpicture[#1]}{\endtikzpicture\endgroup}
+%    \end{macrocode}
+% \subsection{Values by name and comma lists}
+% Packages that compute a diagram (a network, a tree) keep one value per element: \cs{modeltexSet}\marg{name}\marg{value} stores it globally and
+% \cs{modeltexGet}\marg{name} expands to it (name, for instance, \texttt{es@A}). \cs{modeltexEach}\marg{comma list}\marg{cs}\marg{body} runs \meta{body} with
+% \meta{cs} set to each non-empty item; spaces around the items are ignored.
+%    \begin{macrocode}
+\def\modeltexSet#1#2{\expandafter\xdef\csname modeltex@v@#1\endcsname{#2}}
+\def\modeltexGet#1{\csname modeltex@v@#1\endcsname}
+\newcommand\modeltexEach[3]{%
+  \edef\modeltex@eachl{\zap@space#1 \@empty}%
+  \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
+
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+%
+% \Finale
+\endinput

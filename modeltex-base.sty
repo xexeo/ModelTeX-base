@@ -1,0 +1,138 @@
+%%
+%% This is file `modeltex-base.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-base.dtx  (with options: `package')
+%% 
+%% modeltex-base -- common core of the ModelTeX diagram packages
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License, version 1.3c or later.
+%% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-base}[2026/12/19 v0.4.0 common core of the ModelTeX diagram packages]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+\newsavebox\modeltex@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\modeltex@box{#2}%
+  \ifdim\wd\modeltex@box>#1\relax
+    \resizebox{#1}{!}{\usebox\modeltex@box}%
+  \else
+    \usebox\modeltex@box
+  \fi
+  \endgroup}
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+\def\modeltex@pos@n{above}\def\modeltex@pos@s{below}
+\def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
+\def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
+\def\modeltex@pos@se{below right}\def\modeltex@pos@sw{below left}
+\def\modeltex@align@center{anchor=center}\def\modeltex@align@left{anchor=east}
+\def\modeltex@align@right{anchor=west}\def\modeltex@align@up{anchor=south}
+\def\modeltex@align@down{anchor=north}
+\def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}
+\def\modeltex@lalign{}\def\modeltex@lrot{}
+\newcommand\modeltexLabelReset{%
+  \def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}%
+  \def\modeltex@lalign{}\def\modeltex@lrot{}}
+\newcommand\modeltex@setpos[1]{%
+  \@ifundefined{modeltex@pos@#1}%
+    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\def\modeltex@lposname{#1}%
+     \expandafter\let\expandafter\modeltex@lpos\csname modeltex@pos@#1\endcsname}}
+\newcommand\modeltex@setalign[1]{%
+  \@ifundefined{modeltex@align@#1}%
+    {\PackageError{modeltex-base}{Unknown label align `#1' (use center, left, right, up, down)}{}}%
+    {\expandafter\let\expandafter\modeltex@lalign\csname modeltex@align@#1\endcsname}}
+\newcommand\modeltexLabelInstall[1]{%
+  \pgfqkeys{#1}{%
+    label pos/.code={\modeltex@setpos{##1}},
+    label at/.store in=\modeltex@lat,
+    label align/.code={\modeltex@setalign{##1}},
+    label rotate/.store in=\modeltex@lrot}}
+\newcommand\modeltexIfLabelGiven[2]{%
+  \ifx\modeltex@lpos\@empty\ifx\modeltex@lat\@empty\ifx\modeltex@lalign\@empty
+  \ifx\modeltex@lrot\@empty#2\else#1\fi\else#1\fi\else#1\fi\else#1\fi}
+\newcommand\modeltexLabelKeys{%
+  \ifx\modeltex@lat\@empty pos=0.5\else pos=\modeltex@lat\fi
+  \ifx\modeltex@lpos\@empty\else,\modeltex@lpos\fi
+  \ifx\modeltex@lalign\@empty\else,\modeltex@lalign\fi
+  \ifx\modeltex@lrot\@empty\else,rotate=\modeltex@lrot\fi}
+\newcommand\modeltexIfLabelPos[3]{%
+  \def\modeltex@tmpa{#1}\ifx\modeltex@lposname\modeltex@tmpa#2\else#3\fi}
+\tikzset{
+  modeltex node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  modeltex link/.style={draw,-{Stealth[length=2.2mm]}},
+  modeltex label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\modeltex@defroute{straight}
+\newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
+\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@lstyle{}
+\newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
+\pgfqkeys{/modeltex/link}{%
+  route/.code={\modeltex@setroute{#1}},
+  bend/.store in=\modeltex@bend,
+  style/.store in=\modeltex@lstyle,
+  .unknown/.code={\expandafter\def\expandafter\modeltex@lstyle\expandafter{\modeltex@lstyle,\pgfkeyscurrentname=#1}}}
+\modeltexLabelInstall{/modeltex/link}
+\def\modeltex@path{%
+  \@ifundefined{modeltex@r@\modeltex@route}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh)}{}--}%
+    {\csname modeltex@r@\modeltex@route\endcsname}}
+\def\modeltex@r@straight{--}
+\def\modeltex@r@curved{to[bend left=\modeltex@bend]}
+\def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+\def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
+\def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
+\def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
+\def\modeltex@anspl#1#2.#3.#4\@nil{%
+  \def\modeltex@tmpb{#3}%
+  \ifx\modeltex@tmpb\@empty\edef#1{#2}\else
+    \@ifundefined{modeltex@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname modeltex@an@#3\endcsname}}\fi}
+\newcommand\modeltexAnchor[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil}
+\def\modeltex@ansplname#1#2.#3\@nil{\edef#1{#2}}
+\newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
+\newcommand\modeltexLink[4][]{%
+  \begingroup
+  \let\modeltex@route\modeltex@defroute\def\modeltex@lstyle{}%
+  \pgfqkeys{/modeltex/link}{#1}%
+  \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
+  \def\modeltex@tmpa{#4}%
+  \ifx\modeltex@tmpa\@empty
+    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
+      (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+  \else
+    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
+      (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+  \fi
+  \modeltex@do
+  \endgroup}
+\newcommand\modeltexNode[3][]{\node[modeltex node,#1] (#2) {#3};}
+\def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}\def\modeltexNum{}
+\pgfqkeys{/modeltex/make}{at/.store in=\modeltex@at,number/.store in=\modeltex@num,color/.store in=\modeltex@col,
+  .unknown/.code={\edef\modeltex@rest{\modeltex@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\newcommand\modeltexMake[4]{%
+  \begingroup
+  \def\modeltex@at{(0,0)}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}%
+  \pgfqkeys{/modeltex/make}{#2}%
+  \global\let\modeltexNum\modeltex@num
+  \edef\modeltex@do{\noexpand\node[#1\ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi\unexpanded\expandafter{\modeltex@rest}] (#3)
+    at \modeltex@at {\unexpanded{#4}};}%
+  \modeltex@do
+  \endgroup}
+\newenvironment{modeltexpicture}[1][]{\begingroup\tikzpicture[#1]}{\endtikzpicture\endgroup}
+\def\modeltexSet#1#2{\expandafter\xdef\csname modeltex@v@#1\endcsname{#2}}
+\def\modeltexGet#1{\csname modeltex@v@#1\endcsname}
+\newcommand\modeltexEach[3]{%
+  \edef\modeltex@eachl{\zap@space#1 \@empty}%
+  \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
+
+\endinput
+%%
+%% End of file `modeltex-base.sty'.
