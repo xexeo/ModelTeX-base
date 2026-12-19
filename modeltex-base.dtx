@@ -36,8 +36,11 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \usepackage[english]{babel}
 \usepackage{modeltex-base}
 \EnableCrossrefs
-\CodelineIndex
+\PageIndex
 \RecordChanges
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
 \begin{document}
   \DocInput{modeltex-base.dtx}
   \PrintChanges
@@ -107,15 +110,15 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \iffalse
 %<*package>
 % \fi
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-base}[2026/12/19 v0.4.1 common core of the ModelTeX diagram packages]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Folder and fitting}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newcommand*\diagramspath{Diagramas/}
 \newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
 \newsavebox\modeltex@box
@@ -129,9 +132,9 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \fi
   \endgroup}
 \newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{The text of an arrow}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltex@pos@n{above}\def\modeltex@pos@s{below}
 \def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
 \def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
@@ -169,14 +172,14 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \ifx\modeltex@lrot\@empty\else,rotate=\modeltex@lrot\fi}
 \newcommand\modeltexIfLabelPos[3]{%
   \def\modeltex@tmpa{#1}\ifx\modeltex@lposname\modeltex@tmpa#2\else#3\fi}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Nodes and links}
 % Almost every diagram of the family is a graph: boxes with a name inside, joined by
 % arrows. \cs{modeltexLink} draws one arrow; its \texttt{route} is \texttt{straight},
 % \texttt{curved}, \texttt{hv} (horizontal then vertical) or \texttt{vh}. A package chooses its
 % own default with \cs{modeltexDefaultRoute} (a DFD is drawn with curved arrows, most others with
 % straight ones).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \tikzset{
   modeltex node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
     inner sep=3pt,font=\small},
@@ -229,12 +232,12 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \endgroup}
 % \modeltexNode[<options>]{<name>}{<text>}: a box with its name in the middle
 \newcommand\modeltexNode[3][]{\node[modeltex node,#1] (#2) {#3};}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Making a node from the keys of the easy language}
 % Every easy language of the family draws elements with the same keys: \texttt{at=} (a coordinate), \texttt{number=}, \texttt{color=} (fill) and any TikZ key.
 % \cs{modeltexMake}\marg{style}\marg{keys}\marg{id}\marg{text} reads them and draws the node; the number is left in \cs{modeltexNum} for a \texttt{path picture}
 % (a label in the corner of the box). \texttt{modeltexpicture} is a plain \texttt{tikzpicture} that every package may use for its environments.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}\def\modeltexNum{}
 \pgfqkeys{/modeltex/make}{at/.store in=\modeltex@at,number/.store in=\modeltex@num,color/.store in=\modeltex@col,
   .unknown/.code={\edef\modeltex@rest{\modeltex@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
@@ -248,19 +251,19 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \modeltex@do
   \endgroup}
 \newenvironment{modeltexpicture}[1][]{\begingroup\tikzpicture[#1]}{\endtikzpicture\endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Values by name and comma lists}
 % Packages that compute a diagram (a network, a tree) keep one value per element: \cs{modeltexSet}\marg{name}\marg{value} stores it globally and
 % \cs{modeltexGet}\marg{name} expands to it (name, for instance, \texttt{es@A}). \cs{modeltexEach}\marg{comma list}\marg{cs}\marg{body} runs \meta{body} with
 % \meta{cs} set to each non-empty item; spaces around the items are ignored.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltexSet#1#2{\expandafter\xdef\csname modeltex@v@#1\endcsname{#2}}
 \def\modeltexGet#1{\csname modeltex@v@#1\endcsname}
 \newcommand\modeltexEach[3]{%
   \edef\modeltex@eachl{\zap@space#1 \@empty}%
   \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
 
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
