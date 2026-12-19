@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>base-magic: common core of the -magic diagram packages</title>
+<meta name="description" content="base-magic: nodes, links, routing and arrow-label positioning shared by bpmnx, uml-magic, er-magic and the other -magic packages.">
+<style>:root{--ink:#1b2a4a;--accent:#4F5D75;--bg:#fafaff;--line:#dcdcee}body{margin:0;font:17px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}header{padding-top:36px;text-align:center}.btn{display:inline-block;margin:.3rem;padding:.6rem 1.1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}h2{margin-top:2rem;border-bottom:2px solid var(--line)}pre{background:#fff;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:6px}footer{padding:30px 20px 50px;font-size:.9rem;color:#555}</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><header><img src="logo.png" width="160" alt="base-magic logo"><h1>base-magic</h1>
+<p>The common core of the <i>-magic</i> diagram packages for LaTeX and TikZ.</p>
+<a class="btn" href="https://github.com/xexeo/base-magic">Source on GitHub</a></header>
+<main><h2>What it holds</h2>
+<p>It loads no diagram package. It holds only what many of them do the same way: the folder of figures and <code>\diagram</code>; nodes and links with straight, curved or orthogonal routes; and the label keys for the text of any arrow.</p>
+<h2>Example: nodes, links and label positions</h2>
+<pre><code>\usepackage{base-magic}
+\begin{tikzpicture}
+  \bmagicNode{a}{Alpha}\bmagicNode[right=3cm of a]{b}{Beta}
+  \bmagicLink[label pos=n]{a}{b}{straight}
+  \bmagicLink[route=curved,label pos=s]{a}{b}{curved}
+\end{tikzpicture}</code></pre>
+<p><img src="example.png" alt="rendered example" style="max-width:100%;background:#fff;border:1px solid var(--line);padding:8px"></p>
+<h2>Label keys</h2>
+<p><code>label pos</code> (n, s, e, w, ne, nw, se, sw), <code>label at</code> (0 to 1 along the arrow), <code>label align</code> (center, left, right, up, down), <code>label rotate</code>. The text never has a background.</p>
+<h2>Used by</h2><p><a href="https://xexeo.github.io/bpmnx/">bpmnx</a>, <a href="https://xexeo.github.io/uml-magic/">uml-magic</a>, <a href="https://xexeo.github.io/er-magic/">er-magic</a>, and the packages being written.</p>
+</main>
+<footer>By Geraldo Xexéo, PESC/COPPE/UFRJ. Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5) through Claude Code, 2026-12-19; human review pending.</footer>
+<script src="https://xexeo.github.io/assets/footer.js" defer></script></body></html>
