@@ -1,6 +1,8 @@
 \documentclass{article}
 \usepackage[brazilian]{babel}
-\usepackage{base-diagrams}
+\usepackage{base-magic}
+\usepackage[colors]{bpmnx}
+\usepackage[colors]{umlmagic}
 \begin{document}
 \begin{center}\diagramfit{%
 \begin{tikzpicture}
@@ -10,11 +12,4 @@
 \draw[bpmn sequence flow] (s) -- (t);
 \draw[bpmn sequence flow] (t) -- (e);
 \end{tikzpicture}}\end{center}
-
-\begin{center}\diagramfit{%
-\begin{umldiagram}
-  \Actor[at={(0,0)}]{a}{Ator}
-  \UseCase[at={(4,0)}]{u}{Caso de Uso}
-  \Association{a -- u}
-\end{umldiagram}}\end{center}
 \end{document}

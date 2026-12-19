@@ -1,0 +1,170 @@
+% \iffalse meta-comment
+%
+% base-magic.dtx -- common core of the -magic diagram packages
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Compile this file (lualatex base-magic.dtx, or pdflatex base-magic.dtx) to
+% generate the package base-magic.sty and this manual (base-magic.ins is written by hand).
+% Everything is generated from this file: do not edit the .sty.
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+base-magic -- common core of the -magic diagram packages
+Copyright (C) 2026 Geraldo Xexéo
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change base-magic.dtx instead.
+
+\endpreamble
+\generate{\file{base-magic.sty}{\from{base-magic.dtx}{package}}}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{base-magic}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{base-magic.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{base-magic.sty}
+% \title{The \textsf{base-magic} package\thanks{This document corresponds to
+%   \textsf{base-magic}~\fileversion, dated~\filedate.}}
+% \author{Geraldo Xexéo\\ PESC/COPPE/UFRJ}
+% \date{19 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{base-magic} is the common core of the family of diagram packages that
+% use the suffix \emph{magic} (\textsf{bpmnx} for BPMN, \textsf{umlmagic} for UML,
+% and the ones for E-R, DFD, IDEF, PERT/CPM, ARIS, ArchiMate and organization
+% charts). It holds what every package of the family does in the same way: the folder
+% where the figures live, the command that includes a figure fitted to the text
+% width, and the options that position the text of an arrow.
+% \end{abstract}
+%
+% \section{Including a figure}
+% Each figure is a file in the folder \cs{diagramspath} (default \texttt{Diagramas/}),
+% whose content is a \texttt{tikzpicture} or an environment of one of the packages.
+% \DescribeMacro{\diagram}\verb|\diagram[|\meta{width}\verb|]{|\meta{name}\verb|}|
+% inputs \meta{name}\texttt{.tex} from that folder and shrinks it to \meta{width}
+% (default \cs{linewidth}) when it is wider; it never enlarges.
+% \DescribeMacro{\diagramfit}\cs{diagramfit}\oarg{width}\marg{material} does the same
+% to any material, and \DescribeMacro{\setdiagramspath}\cs{setdiagramspath}\marg{folder}
+% changes the folder.
+%
+% \section{The text of an arrow}
+% Every arrow with text, in every package of the family, takes the same four keys:
+% \begin{description}
+% \item[\texttt{label pos}] \texttt{n}, \texttt{s}, \texttt{e}, \texttt{w}, \texttt{ne},
+%   \texttt{nw}, \texttt{se} or \texttt{sw}: the side of the arrow where the text goes;
+% \item[\texttt{label at}] a number from 0 to 1: the point of the arrow that the text refers
+%   to (the default, 0.5, is the middle);
+% \item[\texttt{label align}] \texttt{center} (default), \texttt{left}, \texttt{right},
+%   \texttt{up} or \texttt{down}: how the text extends from that point;
+% \item[\texttt{label rotate}] an angle in degrees.
+% \end{description}
+% The text never has a background: to avoid a line through the text, move it with these keys.
+%
+% \section{For the authors of packages}
+% A package installs the keys in the key family of its arrows with
+% \DescribeMacro{\bmagicLabelInstall}\cs{bmagicLabelInstall}\marg{family}, clears them before
+% each arrow with \DescribeMacro{\bmagicLabelReset}\cs{bmagicLabelReset}, and when it draws the
+% text asks \DescribeMacro{\bmagicIfLabelGiven}\cs{bmagicIfLabelGiven}\marg{given}\marg{not given}
+% and uses \DescribeMacro{\bmagicLabelKeys}\cs{bmagicLabelKeys} as the options of the text node.
+% \DescribeMacro{\bmagicIfLabelPos}\cs{bmagicIfLabelPos}\marg{name}\marg{yes}\marg{no}
+% tells whether \texttt{label pos} is exactly \meta{name}.
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{base-magic}[2026/12/19 v0.2.0 common core of the -magic diagram packages]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+%    \end{macrocode}
+% \subsection{Folder and fitting}
+%    \begin{macrocode}
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+\newsavebox\bmagic@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\bmagic@box{#2}%
+  \ifdim\wd\bmagic@box>#1\relax
+    \resizebox{#1}{!}{\usebox\bmagic@box}%
+  \else
+    \usebox\bmagic@box
+  \fi
+  \endgroup}
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+%    \end{macrocode}
+% \subsection{The text of an arrow}
+%    \begin{macrocode}
+\def\bmagic@pos@n{above}\def\bmagic@pos@s{below}
+\def\bmagic@pos@e{right}\def\bmagic@pos@w{left}
+\def\bmagic@pos@ne{above right}\def\bmagic@pos@nw{above left}
+\def\bmagic@pos@se{below right}\def\bmagic@pos@sw{below left}
+\def\bmagic@align@center{anchor=center}\def\bmagic@align@left{anchor=east}
+\def\bmagic@align@right{anchor=west}\def\bmagic@align@up{anchor=south}
+\def\bmagic@align@down{anchor=north}
+\def\bmagic@lpos{}\def\bmagic@lposname{}\def\bmagic@lat{}
+\def\bmagic@lalign{}\def\bmagic@lrot{}
+\newcommand\bmagicLabelReset{%
+  \def\bmagic@lpos{}\def\bmagic@lposname{}\def\bmagic@lat{}%
+  \def\bmagic@lalign{}\def\bmagic@lrot{}}
+\newcommand\bmagic@setpos[1]{%
+  \@ifundefined{bmagic@pos@#1}%
+    {\PackageError{base-magic}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\def\bmagic@lposname{#1}%
+     \expandafter\let\expandafter\bmagic@lpos\csname bmagic@pos@#1\endcsname}}
+\newcommand\bmagic@setalign[1]{%
+  \@ifundefined{bmagic@align@#1}%
+    {\PackageError{base-magic}{Unknown label align `#1' (use center, left, right, up, down)}{}}%
+    {\expandafter\let\expandafter\bmagic@lalign\csname bmagic@align@#1\endcsname}}
+\newcommand\bmagicLabelInstall[1]{%
+  \pgfqkeys{#1}{%
+    label pos/.code={\bmagic@setpos{##1}},
+    label at/.store in=\bmagic@lat,
+    label align/.code={\bmagic@setalign{##1}},
+    label rotate/.store in=\bmagic@lrot}}
+\newcommand\bmagicIfLabelGiven[2]{%
+  \ifx\bmagic@lpos\@empty\ifx\bmagic@lat\@empty\ifx\bmagic@lalign\@empty
+  \ifx\bmagic@lrot\@empty#2\else#1\fi\else#1\fi\else#1\fi\else#1\fi}
+\newcommand\bmagicLabelKeys{%
+  \ifx\bmagic@lat\@empty pos=0.5\else pos=\bmagic@lat\fi
+  \ifx\bmagic@lpos\@empty\else,\bmagic@lpos\fi
+  \ifx\bmagic@lalign\@empty\else,\bmagic@lalign\fi
+  \ifx\bmagic@lrot\@empty\else,rotate=\bmagic@lrot\fi}
+\newcommand\bmagicIfLabelPos[3]{%
+  \def\bmagic@tmpa{#1}\ifx\bmagic@lposname\bmagic@tmpa#2\else#3\fi}
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+%
+% \Finale
+\endinput
