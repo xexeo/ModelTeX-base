@@ -875,6 +875,15 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \end{modeltexview}
 \endgroup
 \typeout{MODELTeX TEST restyle passed}
+
+% 12. Orthogonal 3-segment routing (route=hvh, route=vhv, turn=).
+\begin{tikzpicture}
+  \modeltexNode[at={(0,0)}]{o1}{Start}
+  \modeltexNode[at={(4,1.6)}]{o2}{End}
+  \modeltexLink[route=hvh,turn=0.35]{o1.e}{o2.w}{hvh}
+  \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
+\end{tikzpicture}
+\typeout{MODELTeX TEST orthogonal passed}
 \end{document}
 %</test>
 % \fi
@@ -890,7 +899,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.4 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.5 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -994,12 +1003,13 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \fi}
 \def\modeltex@defroute{straight}
 \newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
-\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@lstyle{}
+\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
 \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}
 \newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
 \pgfqkeys{/modeltex/link}{%
   route/.code={\modeltex@setroute{#1}},
   bend/.store in=\modeltex@bend,
+  turn/.store in=\modeltex@turn,
   waypoints/.store in=\modeltex@lwp,
   shared style/.store in=\modeltex@lshared,
   start marker/.store in=\modeltex@lsm,
@@ -1010,11 +1020,12 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \modeltexLabelInstall{/modeltex/link}
 \def\modeltex@path{%
   \@ifundefined{modeltex@r@\modeltex@route}%
-    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh)}{}--}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv)}{}--}%
     {\csname modeltex@r@\modeltex@route\endcsname}}
 \def\modeltex@r@straight{--}
 \def\modeltex@r@curved{to[bend left=\modeltex@bend]}
 \def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+\def\modeltex@rt@hvh{hvh}\def\modeltex@rt@vhv{vhv}
 \def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
 \def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
 \def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
@@ -1027,41 +1038,45 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
 \newcommand\modeltexLink[4][]{%
   \begingroup
-  \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@lstyle{}%
+  \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
   \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}%
   \pgfqkeys{/modeltex/link}{#1}%
   \modeltex@resolve@shared\modeltex@lshared\modeltex@sresolved
   \modeltex@resolve@markers\modeltex@lsm\modeltex@lem\modeltex@mresolved
   \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
   \def\modeltex@tmpa{#4}%
+  \edef\modeltex@dopts{modeltex link%
+    \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+    \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+    \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi}%
   \ifx\modeltex@lwp\@empty
-    \ifx\modeltex@tmpa\@empty
-      \edef\modeltex@do{\noexpand\draw[modeltex link%
-        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
-        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
-        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
-        (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+    \ifx\modeltex@route\modeltex@rt@hvh
+      \coordinate (modeltex@mid) at ($(\modeltex@fa)!\modeltex@turn!(\modeltex@fb)$);
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa -| modeltex@mid) -- (\modeltex@fb -| modeltex@mid) -- (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa -| modeltex@mid) -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb -| modeltex@mid) -- (\modeltex@fb);}%
+      \fi
+    \else\ifx\modeltex@route\modeltex@rt@vhv
+      \coordinate (modeltex@mid) at ($(\modeltex@fa)!\modeltex@turn!(\modeltex@fb)$);
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa |- modeltex@mid) -- (\modeltex@fb |- modeltex@mid) -- (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa |- modeltex@mid) -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb |- modeltex@mid) -- (\modeltex@fb);}%
+      \fi
     \else
-      \edef\modeltex@do{\noexpand\draw[modeltex link%
-        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
-        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
-        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
-        (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
-    \fi
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+      \fi
+    \fi\fi
   \else
     \modeltex@build@waypoints\modeltex@lwp\modeltex@wppath
     \ifx\modeltex@tmpa\@empty
-      \edef\modeltex@do{\noexpand\draw[modeltex link%
-        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
-        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
-        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
-        (\modeltex@fa) \modeltex@wppath -- (\modeltex@fb);}%
+      \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@wppath -- (\modeltex@fb);}%
     \else
-      \edef\modeltex@do{\noexpand\draw[modeltex link%
-        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
-        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
-        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
-        (\modeltex@fa) \modeltex@wppath -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+      \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@wppath -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
     \fi
   \fi
   \modeltex@do

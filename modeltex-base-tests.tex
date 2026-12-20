@@ -215,4 +215,12 @@
 \end{modeltexview}
 \endgroup
 \typeout{MODELTeX TEST restyle passed}
+
+\begin{tikzpicture}
+  \modeltexNode[at={(0,0)}]{o1}{Start}
+  \modeltexNode[at={(4,1.6)}]{o2}{End}
+  \modeltexLink[route=hvh,turn=0.35]{o1.e}{o2.w}{hvh}
+  \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
+\end{tikzpicture}
+\typeout{MODELTeX TEST orthogonal passed}
 \end{document}
