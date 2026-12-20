@@ -369,6 +369,8 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % A geometry test compares the actual horizontal coordinates with the
 % suggested and pinned positions. The final section checks local type
 % lifetime and compiles ordinary TikZ after views that reuse the same IDs.
+% A final test sets a legacy route and label preference before drawing.
+% The new arrow type uses its own defaults and leaves those preferences intact.
 % Each assertion stops the build if the contract is violated.
 %
 % The complete source of the test suite follows. The tests are an executable
@@ -534,6 +536,14 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
     \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
     \msg_redirect_name:nnn {modeltex}{group-member}{warning}
   }
+\NewDocumentCommand \ModelTeXTestArrowDefaults {}
+  {
+    \modeltexIfLabelGiven
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~legacy~label~options.}}
+      {}
+    \str_if_eq:eeF {\use:c{modeltex@route}}{straight}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~the~legacy~route.}}
+  }
 \ExplSyntaxOff
 \begin{document}
 % Forward references and aliases resolve before callbacks use them.
@@ -592,6 +602,21 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \end{modeltexview}
 \begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
 \typeout{MODELTeX TEST isolated view passed}
+
+% A typed view needs its own defaults even after loading an older notation.
+\begingroup
+\modeltexDefaultRoute{curved}
+\modeltexLabelInstall{/modeltex-test/legacy}
+\pgfqkeys{/modeltex-test/legacy}{label pos=s}
+\tikzset{modeltex test arrow defaults/.code=\ModelTeXTestArrowDefaults}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Input}
+  \ModelTeXViewNode[at={(3,0)}]{box}{b}{Output}
+  \ModelTeXViewEdge[style={modeltex test arrow defaults}]{arrow}{link}{a.e}{b.w}{Check}
+\end{modeltexview}
+\modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
+\endgroup
+\typeout{MODELTeX TEST default isolation passed}
 \end{document}
 %</test>
 % \fi
@@ -1082,7 +1107,10 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % and validates its endpoints through the same path as a package adapter.
 % Just before rendering, resolve the two endpoint tokens and pass the
 % unchanged keys and label to the callback. The bundled box and arrow
-% callbacks delegate to the existing node and path primitives.
+% callbacks delegate to the existing node and path primitives. The arrow
+% callback starts with a straight route and fresh labels in a local group.
+% User keys follow that default and can override it. An older notation
+% can retain separate preferences for its direct calls to \cs{modeltexLink}.
 %    \begin{modeltexmanualcode}
 \NewDocumentCommand \ModelTeXViewEdge {O{} m m m m +m}
   {
@@ -1105,7 +1133,12 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \cs_new_protected:Npn \__modeltex_box:nnn #1#2#3
   {\modeltexMake{modeltex~node}{#1}{#2}{#3}}
 \cs_new_protected:Npn \__modeltex_arrow:nnnn #1#2#3#4
-  {\modeltexLink[#1]{#2}{#3}{#4}}
+  {
+    \group_begin:
+      \modeltexLabelReset
+      \modeltexLink[route=straight,#1]{#2}{#3}{#4}
+    \group_end:
+  }
 \ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
 \ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
 \ExplSyntaxOff

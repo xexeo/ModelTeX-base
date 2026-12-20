@@ -413,7 +413,12 @@
 \cs_new_protected:Npn \__modeltex_box:nnn #1#2#3
   {\modeltexMake{modeltex~node}{#1}{#2}{#3}}
 \cs_new_protected:Npn \__modeltex_arrow:nnnn #1#2#3#4
-  {\modeltexLink[#1]{#2}{#3}{#4}}
+  {
+    \group_begin:
+      \modeltexLabelReset
+      \modeltexLink[route=straight,#1]{#2}{#3}{#4}
+    \group_end:
+  }
 \ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
 \ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
 \ExplSyntaxOff

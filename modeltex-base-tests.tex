@@ -36,6 +36,14 @@
     \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
     \msg_redirect_name:nnn {modeltex}{group-member}{warning}
   }
+\NewDocumentCommand \ModelTeXTestArrowDefaults {}
+  {
+    \modeltexIfLabelGiven
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~legacy~label~options.}}
+      {}
+    \str_if_eq:eeF {\use:c{modeltex@route}}{straight}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~the~legacy~route.}}
+  }
 \ExplSyntaxOff
 \begin{document}
 \begingroup
@@ -90,5 +98,19 @@
 \end{modeltexview}
 \begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
 \typeout{MODELTeX TEST isolated view passed}
+
+\begingroup
+\modeltexDefaultRoute{curved}
+\modeltexLabelInstall{/modeltex-test/legacy}
+\pgfqkeys{/modeltex-test/legacy}{label pos=s}
+\tikzset{modeltex test arrow defaults/.code=\ModelTeXTestArrowDefaults}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Input}
+  \ModelTeXViewNode[at={(3,0)}]{box}{b}{Output}
+  \ModelTeXViewEdge[style={modeltex test arrow defaults}]{arrow}{link}{a.e}{b.w}{Check}
+\end{modeltexview}
+\modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
+\endgroup
+\typeout{MODELTeX TEST default isolation passed}
 \end{document}
 
