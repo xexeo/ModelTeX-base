@@ -24,6 +24,15 @@
     \prop_if_in:NnT \l__modeltex_node_types_prop {test/node}
       {\msg_fatal:nnn {modeltex-test}{failed}{The~renderer~escaped~its~group.}}
   }
+\NewDocumentCommand \ModelTeXTestAssertDDLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_styles_prop {ddtest/st}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~style~escaped~its~group.}}
+    \prop_if_in:NnT \l__modeltex_markers_prop {ddtest/mk}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~marker~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestAssertModel {m m}
+  {\__modeltex_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
 \NewDocumentCommand \ModelTeXTestPosition {m m}
   {
     \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
@@ -35,6 +44,8 @@
     \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
     \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
     \msg_redirect_name:nnn {modeltex}{group-member}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-type}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-model}{warning}
   }
 \NewDocumentCommand \ModelTeXTestArrowDefaults {}
   {
@@ -44,6 +55,20 @@
     \str_if_eq:eeF {\use:c{modeltex@route}}{straight}
       {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~the~legacy~route.}}
   }
+\NewDocumentCommand \ModelTeXTestAdaptedStep {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageNode{#2}{\ModelTeXTestAdaptedStep[#1]{#2}{#3}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {step:#2}\modeltexMake{modeltex~node}{#1}{#2}{#3}}
+  }
+\NewDocumentCommand \ModelTeXTestAdaptedConn {m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#1,#2}{\ModelTeXTestAdaptedConn{#1}{#2}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {conn:#1-#2}\modeltexLink{#1}{#2}{}}
+  }
+\NewDocumentCommand \ModelTeXTestCheckAdapterTrace {m}
+  {\__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{#1}}
 \ExplSyntaxOff
 \begin{document}
 \begingroup
@@ -66,8 +91,11 @@
 \begin{modeltexview}
   \ModelTeXViewNode{test/fail}{a}{This must not draw}
   \ModelTeXViewNode{test/fail}{a}{Duplicate identifier}
+  \ModelTeXViewNode{no/such/type}{z}{Unknown type}
+  \ModelTeXViewShape[model=no-such-model]{box}{m1}{Bad model ref}
   \ModelTeXViewEdge{arrow}{link}{a}{missing}{Unknown endpoint}
   \ModelTeXViewGroup{cycle}{cycle}{Circular containment}
+  \ModelTeXViewGroup{empty}{}{Empty group}
 \end{modeltexview}
 \endgroup
 \typeout{MODELTeX TEST invalid view passed}
@@ -84,12 +112,55 @@
 \end{modeltexview}
 \typeout{MODELTeX TEST geometry passed}
 
+\begingroup
+\ModelTeXDeclareStyle{ddtest/st}{draw=blue!50!black,fill=blue!8}
+\ModelTeXDeclareMarker{ddtest/mk}{Triangle[open,fill=white]}
+\ModelTeXDeclareDiagramKind{ddtest/kind}{}
+\begin{modeltexdiagram}[kind=ddtest/kind,name=DD Test]
+  \ModelTeXModelElement{dom-1}{Entity}{Order}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,bounds={1,0,2.5cm,1cm}]{box}{occ1}{Occ 1}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,fill=green!10,bounds={6,0,2.5cm,1cm}]{box}{occ2}{Occ 2}
+  \ModelTeXViewEdge[end marker=ddtest/mk,waypoints={(3.5,1.1)}]{arrow}{rel1}{occ1.n}{occ2.n}{link}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestAssertModel{occ1}{dom-1}%
+    \ModelTeXTestAssertModel{occ2}{dom-1}%
+    \ModelTeXTestPosition{occ1}{1cm}%
+    \ModelTeXTestPosition{occ2}{6cm}}
+\end{modeltexdiagram}
+\endgroup
+\ModelTeXTestAssertDDLocal
+\typeout{MODELTeX TEST omgdd passed}
+
+\begin{tikzpicture}
+  \begin{modeltexcollect}
+    \ModelTeXTestAdaptedConn{s1}{s2}
+    \ModelTeXTestAdaptedStep[at={(0,0)}]{s1}{First}
+    \ModelTeXTestAdaptedStep[at={(3.5,0)}]{s2}{Second}
+    \ModelTeXViewAnnotation{\ModelTeXTestCheckAdapterTrace{step:s1,step:s2,conn:s1-s2}}
+  \end{modeltexcollect}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \ModelTeXTestAdaptedStep[at={(0,0)}]{imm}{Immediate}
+\end{tikzpicture}
+\typeout{MODELTeX TEST adapter passed}
+
+\begin{basicdiagram}
+  \BasicNode[rounded corners,thick]{k1}{\textbf{Alpha, Beta}}
+  \BasicNode[at={(4.5,0)},rounded corners]{k2}{\emph{Gamma, Delta}}
+  \BasicEdge[dashed,thick,label pos=n]{e1}{k1.e}{k2.w}{A, B}
+  \BasicEdge[route=curved,bend=-25,dash pattern={on 3pt off 1pt},label pos=s]{e2}{k2.w}{k1.e}{C, D}
+\end{basicdiagram}
+\typeout{MODELTeX TEST tokens passed}
+
 \input{modeltex-base-minimal.tex}
 \par\noindent\diagramfit{\input{modeltex-base-complex.tex}}\par
+\par\noindent\diagramfit{\input{modeltex-base-omgdd.tex}}\par
 \input{modeltex-base-layout.tex}
 \input{modeltex-base-renderer.tex}
+\par\noindent\diagramfit{\input{modeltex-base-primitives.tex}}\par
 \input{modeltex-basic-minimal.tex}
 \par\noindent\diagramfit{\input{modeltex-basic-complex.tex}}\par
+
 \begin{modeltexview}
   \ModelTeXViewNode[color=red!20]{box}{a}{First view}
 \end{modeltexview}
@@ -113,4 +184,3 @@
 \endgroup
 \typeout{MODELTeX TEST default isolation passed}
 \end{document}
-

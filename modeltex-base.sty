@@ -6,13 +6,13 @@
 %%
 %% modeltex-base.dtx  (with options: `package')
 %% 
-%% modeltex-base -- common core of the ModelTeX diagram packages
-%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
+%% modeltex-base -- OMG Diagram Definition 1.1 core for the ModelTeX packages
+%% Copyright (C) 2026 Geraldo Xexéo
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.5.0 shared ModelTeX view and rendering core]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.0 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -71,15 +71,29 @@
     inner sep=3pt,font=\small},
   modeltex link/.style={draw,-{Stealth[length=2.2mm]}},
   modeltex label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\modeltex@novalue{\pgfkeysnovalue}
+\newcommand\modeltex@appendopt[2]{%
+  \def\modeltex@optval{#2}%
+  \ifx\modeltex@optval\modeltex@novalue
+    \edef#1{\unexpanded\expandafter{#1},\pgfkeyscurrentname}%
+  \else
+    \edef#1{\unexpanded\expandafter{#1},\pgfkeyscurrentname=\unexpanded{{#2}}}%
+  \fi}
 \def\modeltex@defroute{straight}
 \newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
 \def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@lstyle{}
+\def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}
 \newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
 \pgfqkeys{/modeltex/link}{%
   route/.code={\modeltex@setroute{#1}},
   bend/.store in=\modeltex@bend,
+  waypoints/.store in=\modeltex@lwp,
+  shared style/.store in=\modeltex@lshared,
+  start marker/.store in=\modeltex@lsm,
+  end marker/.store in=\modeltex@lem,
+  model/.code={},
   style/.store in=\modeltex@lstyle,
-  .unknown/.code={\expandafter\def\expandafter\modeltex@lstyle\expandafter{\modeltex@lstyle,\pgfkeyscurrentname=#1}}}
+  .unknown/.code={\modeltex@appendopt\modeltex@lstyle{#1}}}
 \modeltexLabelInstall{/modeltex/link}
 \def\modeltex@path{%
   \@ifundefined{modeltex@r@\modeltex@route}%
@@ -101,28 +115,70 @@
 \newcommand\modeltexLink[4][]{%
   \begingroup
   \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@lstyle{}%
+  \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}%
   \pgfqkeys{/modeltex/link}{#1}%
+  \modeltex@resolve@shared\modeltex@lshared\modeltex@sresolved
+  \modeltex@resolve@markers\modeltex@lsm\modeltex@lem\modeltex@mresolved
   \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
   \def\modeltex@tmpa{#4}%
-  \ifx\modeltex@tmpa\@empty
-    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
-      (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+  \ifx\modeltex@lwp\@empty
+    \ifx\modeltex@tmpa\@empty
+      \edef\modeltex@do{\noexpand\draw[modeltex link%
+        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
+        (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+    \else
+      \edef\modeltex@do{\noexpand\draw[modeltex link%
+        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
+        (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+    \fi
   \else
-    \edef\modeltex@do{\noexpand\draw[modeltex link\ifx\modeltex@lstyle\@empty\else,\modeltex@lstyle\fi]
-      (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+    \modeltex@build@waypoints\modeltex@lwp\modeltex@wppath
+    \ifx\modeltex@tmpa\@empty
+      \edef\modeltex@do{\noexpand\draw[modeltex link%
+        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
+        (\modeltex@fa) \modeltex@wppath -- (\modeltex@fb);}%
+    \else
+      \edef\modeltex@do{\noexpand\draw[modeltex link%
+        \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+        \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+        \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi]
+        (\modeltex@fa) \modeltex@wppath -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+    \fi
   \fi
   \modeltex@do
   \endgroup}
 \newcommand\modeltexNode[3][]{\node[modeltex node,#1] (#2) {#3};}
-\def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}\def\modeltexNum{}
-\pgfqkeys{/modeltex/make}{at/.store in=\modeltex@at,number/.store in=\modeltex@num,color/.store in=\modeltex@col,
-  .unknown/.code={\edef\modeltex@rest{\modeltex@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}
+\def\modeltex@nshared{}\def\modeltex@bdims{}\def\modeltexNum{}
+\def\modeltex@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\modeltex@at{(#1,#2)}%
+  \def\modeltex@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/modeltex/make}{%
+  at/.store in=\modeltex@at,
+  bounds/.code={\modeltex@parse@bounds#1\@nil},
+  shared style/.store in=\modeltex@nshared,
+  model/.code={},
+  number/.store in=\modeltex@num,
+  color/.store in=\modeltex@col,
+  .unknown/.code={\modeltex@appendopt\modeltex@rest{#1}}}
 \newcommand\modeltexMake[4]{%
   \begingroup
   \def\modeltex@at{(0,0)}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}%
+  \def\modeltex@nshared{}\def\modeltex@bdims{}%
   \pgfqkeys{/modeltex/make}{#2}%
+  \modeltex@resolve@shared\modeltex@nshared\modeltex@sresolved
   \let\modeltexNum\modeltex@num
-  \edef\modeltex@do{\noexpand\node[#1\ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi\unexpanded\expandafter{\modeltex@rest}] (#3)
+  \edef\modeltex@do{\noexpand\node[#1%
+    \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+    \modeltex@bdims
+    \ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi
+    \unexpanded\expandafter{\modeltex@rest}] (#3)
     at \modeltex@at {\unexpanded{#4}};}%
   \modeltex@do
   \endgroup}
@@ -132,11 +188,15 @@
 \newcommand\modeltexEach[3]{%
   \edef\modeltex@eachl{\zap@space#1 \@empty}%
   \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
-
 \ExplSyntaxOn
 \prop_new:N \l__modeltex_view_items_prop
 \prop_new:N \l__modeltex_view_ports_prop
 \prop_new:N \l__modeltex_view_placements_prop
+\prop_new:N \l__modeltex_view_models_prop
+\prop_new:N \l__modeltex_models_prop
+\prop_new:N \l__modeltex_styles_prop
+\prop_new:N \l__modeltex_markers_prop
+\prop_new:N \l__modeltex_kinds_prop
 \seq_new:N \l__modeltex_view_nodes_seq
 \seq_new:N \l__modeltex_view_groups_seq
 \prop_new:N \l__modeltex_view_group_order_prop
@@ -149,6 +209,10 @@
 \tl_new:N \l__modeltex_source_tl
 \tl_new:N \l__modeltex_target_tl
 \tl_new:N \l__modeltex_fit_tl
+\tl_new:N \l__modeltex_diag_kind_tl
+\tl_new:N \l__modeltex_diag_name_tl
+\tl_new:N \l__modeltex_diag_tikz_tl
+\tl_new:N \l__modeltex_model_ref_tl
 \int_new:N \l__modeltex_view_edge_int
 \bool_new:N \l__modeltex_collecting_bool
 \bool_new:N \l__modeltex_layout_running_bool
@@ -168,14 +232,77 @@
 \msg_new:nnn {modeltex} {unknown-type}
   {Unknown~diagram~renderer~type~'#1'.}
 \msg_new:nnn {modeltex} {duplicate-type}
-  {Diagram~renderer~type~'#1'~is~already~registered.}
+  {Diagram~registry~entry~'#1'~is~already~registered.}
+\msg_new:nnn {modeltex} {unknown-style}
+  {Unknown~DG~shared~style~'#1'.}
+\msg_new:nnn {modeltex} {unknown-marker}
+  {Unknown~DG~marker~'#1'.}
+\msg_new:nnn {modeltex} {unknown-kind}
+  {Unknown~diagram~kind~'#1'.}
+\msg_new:nnn {modeltex} {unknown-model}
+  {Diagram~element~'#1'~references~unknown~domain~model~element~'#2'.}
 \msg_new:nnn {modeltex} {group-member}
   {Group~'#1'~needs~a~node~or~an~earlier~group~as~member;~got~'#2'.}
+\cs_new_protected:Npn \__modeltex_register:Nnn #1#2#3
+  {
+    \prop_if_in:NnTF #1 {#2}
+      {\msg_error:nnn {modeltex} {duplicate-type} {#2}}
+      {\prop_put:Nnn #1 {#2} {#3}}
+  }
+\NewDocumentCommand \ModelTeXDeclareStyle {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_styles_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareMarker {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_markers_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareDiagramKind {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_kinds_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXModelElement {m m +m}
+  {\prop_put:Nnn \l__modeltex_models_prop {#1} {{#2}{#3}}}
+\NewExpandableDocumentCommand \ModelTeXGetModelElement {m}
+  {\prop_item:Nn \l__modeltex_view_models_prop {#1}}
+\cs_new_protected:Npn \modeltex@resolve@shared #1#2
+  {
+    \tl_if_empty:NTF #1
+      {\tl_set:Nn #2 {}}
+      {
+        \prop_get:NVNTF \l__modeltex_styles_prop #1 \l_tmpa_tl
+          {\tl_set_eq:NN #2 \l_tmpa_tl}
+          {\msg_error:nnV {modeltex} {unknown-style} #1 \tl_set:Nn #2 {}}
+      }
+  }
+\cs_new_protected:Npn \modeltex@resolve@markers #1#2#3
+  {
+    \bool_lazy_and:nnTF {\tl_if_empty_p:N #1} {\tl_if_empty_p:N #2}
+      {\tl_set:Nn #3 {}}
+      {
+        \tl_clear:N \l_tmpa_tl
+        \tl_clear:N \l_tmpb_tl
+        \tl_if_empty:NF #1
+          {
+            \prop_get:NVNTF \l__modeltex_markers_prop #1 \l_tmpa_tl
+              {} {\msg_error:nnV {modeltex} {unknown-marker} #1}
+          }
+        \tl_if_empty:NF #2
+          {
+            \prop_get:NVNTF \l__modeltex_markers_prop #2 \l_tmpb_tl
+              {} {\msg_error:nnV {modeltex} {unknown-marker} #2}
+          }
+        \tl_set:Nx #3
+          {arrows={{\exp_not:V \l_tmpa_tl}-{\exp_not:V \l_tmpb_tl}}}
+      }
+  }
+\cs_new_protected:Npn \modeltex@build@waypoints #1#2
+  {
+    \tl_set_eq:NN #2 #1
+    \regex_replace_all:nnN { \) \s* , \s* \( } { )~--~( } #2
+    \tl_put_left:Nn #2 {--~}
+    \tl_put_right:Nn #2 {~}
+  }
 \cs_new_protected:Npn \__modeltex_view_begin:
   {
     \prop_clear:N \l__modeltex_view_items_prop
     \prop_clear:N \l__modeltex_view_ports_prop
     \prop_clear:N \l__modeltex_view_placements_prop
+    \prop_clear:N \l__modeltex_view_models_prop
     \seq_clear:N \l__modeltex_view_nodes_seq
     \seq_clear:N \l__modeltex_view_groups_seq
     \prop_clear:N \l__modeltex_view_group_order_prop
@@ -209,6 +336,27 @@
 \NewDocumentEnvironment{modeltexview}{O{}}
   {\begin{tikzpicture}[#1]\begin{modeltexcollect}}
   {\end{modeltexcollect}\end{tikzpicture}}
+\newcommand*\ModelTeXDiagramName{}
+\pgfqkeys{/modeltex/diagram}{%
+  kind/.code={\tl_set:Nn \l__modeltex_diag_kind_tl {#1}},
+  name/.code={\tl_set:Nn \l__modeltex_diag_name_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__modeltex_diag_tikz_tl{#1}}}
+\NewDocumentEnvironment{modeltexdiagram}{O{}}
+  {
+    \tl_clear:N \l__modeltex_diag_kind_tl
+    \tl_clear:N \l__modeltex_diag_name_tl
+    \tl_clear:N \l__modeltex_diag_tikz_tl
+    \pgfqkeys{/modeltex/diagram}{#1}
+    \cs_set:Npx \ModelTeXDiagramName {\exp_not:V \l__modeltex_diag_name_tl}
+    \use:e {\exp_not:N \begin{modeltexview}[\exp_not:V \l__modeltex_diag_tikz_tl]}
+    \tl_if_empty:NF \l__modeltex_diag_kind_tl
+      {
+        \prop_get:NVNTF \l__modeltex_kinds_prop \l__modeltex_diag_kind_tl \l_tmpa_tl
+          {\tl_use:N \l_tmpa_tl}
+          {\__modeltex_view_error:nV {unknown-kind} \l__modeltex_diag_kind_tl}
+      }
+  }
+  {\end{modeltexview}}
 \NewDocumentCommand \ModelTeXIfCollectingTF {+m +m}
   {\bool_if:NTF \l__modeltex_collecting_bool {#1} {#2}}
 \cs_new_protected:Npn \__modeltex_declare:nnn #1#2#3
@@ -230,6 +378,7 @@
     \bool_set_false:N \l__modeltex_view_valid_bool
     \msg_error:nnn {modeltex} {#1} {#2}
   }
+\cs_generate_variant:Nn \__modeltex_view_error:nn {nV}
 \cs_new_protected:Npn \__modeltex_view_check:nn #1#2
   {
     \tl_set:Nx \l_tmpa_tl {\tl_to_str:n {#2}}
@@ -242,6 +391,28 @@
   {
     \bool_set_false:N \l__modeltex_view_valid_bool
     \msg_error:nnnn {modeltex} {unknown-endpoint} {#1} {#2}
+  }
+\cs_new_protected:Npn \__modeltex_model_check:nn #1#2
+  {
+    \prop_if_in:NnF \l__modeltex_models_prop {#2}
+      {
+        \bool_set_false:N \l__modeltex_view_valid_bool
+        \msg_error:nnnn {modeltex} {unknown-model} {#1} {#2}
+      }
+  }
+\pgfqkeys{/modeltex/modelscan}{%
+  model/.code={\tl_set:Nn \l__modeltex_model_ref_tl {#1}},
+  .unknown/.code={}}
+\cs_new_protected:Npn \__modeltex_bind_model:nn #1#2
+  {
+    \tl_clear:N \l__modeltex_model_ref_tl
+    \pgfqkeys{/modeltex/modelscan}{#2}
+    \tl_if_empty:NF \l__modeltex_model_ref_tl
+      {
+        \prop_put:NnV \l__modeltex_view_models_prop {#1} \l__modeltex_model_ref_tl
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \__modeltex_model_check:nn {\exp_not:n {#1}}{\exp_not:V \l__modeltex_model_ref_tl}}
+      }
   }
 \cs_new_protected:Npn \__modeltex_group_check:nn #1#2
   {
@@ -317,22 +488,25 @@
       {\seq_put_right:Nn \l__modeltex_view_annotations_seq {#1}}
       {\msg_error:nn {modeltex} {outside-view}}
   }
-\cs_new_protected:Npn \__modeltex_register:Nnn #1#2#3
-  {
-    \prop_if_in:NnTF #1 {#2}
-      {\msg_error:nnn {modeltex} {duplicate-type} {#2}}
-      {\prop_put:Nnn #1 {#2} {#3}}
-  }
 \NewDocumentCommand \ModelTeXDeclareNodeType {m m}
   {\__modeltex_register:Nnn \l__modeltex_node_types_prop {#1} {#2}}
 \NewDocumentCommand \ModelTeXDeclareEdgeType {m m}
   {\__modeltex_register:Nnn \l__modeltex_edge_types_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareShapeMapping {m m}
+  {\ModelTeXDeclareNodeType{#1}{#2}}
+\NewDocumentCommand \ModelTeXDeclareEdgeMapping {m m}
+  {\ModelTeXDeclareEdgeType{#1}{#2}}
 \NewDocumentCommand \ModelTeXViewNode {O{} m m +m}
   {
     \prop_if_in:NnTF \l__modeltex_node_types_prop {#2}
-      {\ModelTeXStageNode{#3}{\__modeltex_render_node:nnnn {#1}{#2}{#3}{#4}}}
+      {
+        \__modeltex_bind_model:nn {#3}{#1}
+        \ModelTeXStageNode{#3}{\__modeltex_render_node:nnnn {#1}{#2}{#3}{#4}}
+      }
       {\__modeltex_view_error:nn {unknown-type} {#2}}
   }
+\NewDocumentCommand \ModelTeXViewShape {O{} m m +m}
+  {\ModelTeXViewNode[#1]{#2}{#3}{#4}}
 \cs_new_protected:Npn \__modeltex_render_node:nnnn #1#2#3#4
   {
     \prop_get:NnN \l__modeltex_node_types_prop {#2} \l_tmpa_tl
@@ -395,7 +569,10 @@
 \NewDocumentCommand \ModelTeXViewEdge {O{} m m m m +m}
   {
     \prop_if_in:NnTF \l__modeltex_edge_types_prop {#2}
-      {\ModelTeXStageEdge{#3}{#4,#5}{\__modeltex_render_edge:nnnnn {#1}{#2}{#4}{#5}{#6}}}
+      {
+        \__modeltex_bind_model:nn {#3}{#1}
+        \ModelTeXStageEdge{#3}{#4,#5}{\__modeltex_render_edge:nnnnn {#1}{#2}{#4}{#5}{#6}}
+      }
       {\__modeltex_view_error:nn {unknown-type} {#2}}
   }
 \cs_new_protected:Npn \__modeltex_render_edge:nnnnn #1#2#3#4#5
@@ -422,7 +599,6 @@
 \ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
 \ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
 \ExplSyntaxOff
-
 \endinput
 %%
 %% End of file `modeltex-base.sty'.

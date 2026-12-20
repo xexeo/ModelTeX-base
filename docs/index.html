@@ -54,16 +54,16 @@
         <p class="sec-sub">The same LaTeX code works with pdfLaTeX and LuaLaTeX. Use the declared view for shared structure, or use the existing TikZ helpers for direct drawing.</p>
         <div class="cards-3">
           <article class="card">
-            <h3>Smart figure inclusion</h3>
-            <p><code>\diagramspath</code>, <code>\diagram[width]{name}</code> and <code>\diagramfit</code> shrink diagrams to fit text width without ever enlarging them.</p>
+            <h3>DC &amp; DI Views</h3>
+            <p><code>modeltexdiagram</code>, <code>\ModelTeXModelElement</code>, <code>bounds={x,y,w,h}</code>, <code>waypoints=</code>, semantic ports, nested groups, and deferred validation.</p>
           </article>
           <article class="card">
-            <h3>Straight, curved & orthogonal</h3>
-            <p>Base <code>\modeltexNode</code> and <code>\modeltexLink</code> support <code>straight</code>, <code>curved</code>, <code>hv</code> and <code>vh</code> routes.</p>
+            <h3>DG Styles &amp; Markers</h3>
+            <p>Scoped <code>\ModelTeXDeclareStyle</code> (<code>shared style=</code> with local overrides), <code>\ModelTeXDeclareMarker</code>, diagram kinds, and shape/edge mappings.</p>
           </article>
           <article class="card">
-            <h3>Unified label keys</h3>
-            <p><code>label pos</code>, <code>label at</code>, <code>label align</code> and <code>label rotate</code> — installed in any key family via <code>\modeltexLabelInstall</code>.</p>
+            <h3>Sizing, Routes &amp; Labels</h3>
+            <p><code>\diagramfit</code>, <code>straight</code>/<code>curved</code>/<code>hv</code>/<code>vh</code> routes, and unified <code>label pos</code>, <code>label at</code>, <code>label align</code>, <code>label rotate</code> keys.</p>
           </article>
         </div>
       </div>
@@ -94,6 +94,14 @@
             <img src="gallery/complex.png" width="1058" height="376" alt="Case resolution through intake, queue, review, resolution, notification and archival, with clarification and escalation branches">
           </figure>
           <p><a href="gallery/complex.tex">Download the complete LaTeX example</a></p>
+        </article>
+        <article class="gallery-card gallery-wide">
+          <h3>OMG DD 1.1: Model Elements, DC Bounds, Waypoints, Shared Styles &amp; DG Markers</h3>
+          <p>Multiple shape occurrences bound to one <code>\ModelTeXModelElement</code>, DC <code>bounds={x,y,w,h}</code>, local overrides over <code>shared style=</code>, explicit DI <code>waypoints=</code>, and registered DG markers inside <code>modeltexdiagram</code>.</p>
+          <figure class="fig">
+            <img src="gallery/omgdd.png" alt="OMG DD 1.1 diagram showing model elements, DC bounds, shared styles, waypoints, and DG markers">
+          </figure>
+          <p><a href="gallery/omgdd.tex">Download the complete LaTeX example</a></p>
         </article>
       </div>
     </section>

@@ -1,0 +1,20 @@
+\begingroup
+\ModelTeXDeclareStyle{dd/service}{draw=blue!60!black,fill=blue!8,rounded corners=4pt}
+\ModelTeXDeclareMarker{dd/realize}{Triangle[open,length=2.6mm,width=2.4mm,fill=white]}
+\ModelTeXDeclareMarker{dd/compose}{Diamond[length=2.8mm,width=2mm,fill=black]}
+\ModelTeXDeclareDiagramKind{dd/demo}{}
+\begin{modeltexdiagram}[kind=dd/demo,name=Order Service View]
+  \ModelTeXModelElement{svc-order}{Service}{Order Management}
+  \ModelTeXModelElement{comp-api}{Component}{REST Gateway}
+  \ModelTeXViewShape[model=svc-order,shared style=dd/service,bounds={0,0,2.8cm,1.0cm}]
+    {box}{s1}{Order Service\\(Primary)}
+  \ModelTeXViewShape[model=svc-order,shared style=dd/service,fill=green!10,bounds={7.2,0,2.8cm,1.0cm}]
+    {box}{s2}{Order Service\\(Replica)}
+  \ModelTeXViewShape[model=comp-api,shared style=dd/service,fill=orange!12,bounds={3.6,-1.9,2.8cm,0.9cm}]
+    {box}{c1}{REST Gateway}
+  \ModelTeXViewEdge[dashed,end marker=dd/realize,waypoints={(2.4,1.2),(4.8,1.2)},label pos=n]
+    {arrow}{e1}{s1.north}{s2.north}{sync (waypoints)}
+  \ModelTeXViewEdge[start marker=dd/compose,end marker=dd/realize,label pos=w]
+    {arrow}{e2}{c1.north}{s1.south}{realizes}
+\end{modeltexdiagram}
+\endgroup

@@ -54,16 +54,16 @@
         <p class="sec-sub">O mesmo código LaTeX funciona em pdfLaTeX e LuaLaTeX. Use a vista declarada para estruturas compartilhadas ou os comandos TikZ existentes para desenho direto.</p>
         <div class="cards-3">
           <article class="card">
-            <h3>Inclusão inteligente</h3>
-            <p><code>\diagramspath</code>, <code>\diagram[largura]{nome}</code> e <code>\diagramfit</code> reduzem figuras para caber na largura do texto sem nunca ampliá-las.</p>
+            <h3>Vistas DC &amp; DI</h3>
+            <p><code>modeltexdiagram</code>, <code>\ModelTeXModelElement</code>, <code>bounds={x,y,w,h}</code>, <code>waypoints=</code>, portas semânticas, grupos aninhados e validação diferida.</p>
           </article>
           <article class="card">
-            <h3>Reto, curvo e ortogonal</h3>
-            <p><code>\modeltexNode</code> e <code>\modeltexLink</code> suportam rotas <code>straight</code>, <code>curved</code>, <code>hv</code> e <code>vh</code>.</p>
+            <h3>Estilos &amp; Marcadores DG</h3>
+            <p><code>\ModelTeXDeclareStyle</code> (<code>shared style=</code> com sobrescrita local), <code>\ModelTeXDeclareMarker</code>, tipos de diagrama e mapeamentos forma/aresta.</p>
           </article>
           <article class="card">
-            <h3>Chaves unificadas</h3>
-            <p><code>label pos</code>, <code>label at</code>, <code>label align</code> e <code>label rotate</code> — instaláveis em qualquer família com <code>\modeltexLabelInstall</code>.</p>
+            <h3>Ajuste, Rotas &amp; Rótulos</h3>
+            <p><code>\diagramfit</code>, rotas <code>straight</code>/<code>curved</code>/<code>hv</code>/<code>vh</code> e chaves unificadas <code>label pos</code>, <code>label at</code>, <code>label align</code> e <code>label rotate</code>.</p>
           </article>
         </div>
       </div>
@@ -94,6 +94,14 @@
             <img src="../gallery/complex.png" width="1058" height="376" alt="Resolução de casos com triagem, fila, análise, resolução, notificação e arquivamento, além de esclarecimento e escalonamento">
           </figure>
           <p><a href="../gallery/complex.tex">Baixe o exemplo LaTeX completo</a></p>
+        </article>
+        <article class="gallery-card gallery-wide">
+          <h3>OMG DD 1.1: Elementos de Modelo, DC Bounds, Waypoints, Estilos Compartilhados e Marcadores DG</h3>
+          <p>Múltiplas ocorrências de forma ligadas a um mesmo <code>\ModelTeXModelElement</code>, <code>bounds={x,y,w,h}</code>, sobrescrita local sobre <code>shared style=</code>, <code>waypoints=</code> explícitos e marcadores DG registrados em <code>modeltexdiagram</code>.</p>
+          <figure class="fig">
+            <img src="../gallery/omgdd.png" alt="Diagrama OMG DD 1.1 com elementos de modelo, bounds, estilos compartilhados, waypoints e marcadores DG">
+          </figure>
+          <p><a href="../gallery/omgdd.tex">Baixe o exemplo LaTeX completo</a></p>
         </article>
       </div>
     </section>

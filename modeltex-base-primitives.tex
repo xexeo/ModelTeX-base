@@ -1,0 +1,9 @@
+\begin{modeltexpicture}
+  \modeltexNode[at={(0,0)}]{a}{Start}
+  \modeltexNode[at={(4.2,0)}]{b}{Process}
+  \modeltexNode[at={(8.4,-1.8)}]{c}{Archive}
+  \modeltexLink[route=straight,label pos=n]{a.e}{b.w}{straight}
+  \modeltexLink[route=curved,bend=28,label pos=s]{b.w}{a.e}{curved}
+  \modeltexLink[route=hv,dashed,label pos=ne,label at=0.3]{b.e}{c.n}{hv (dashed)}
+  \modeltexLink[route=vh,label pos=sw,label at=0.65]{b.s}{c.w}{vh}
+\end{modeltexpicture}
