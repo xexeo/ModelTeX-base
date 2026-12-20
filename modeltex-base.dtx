@@ -27,18 +27,38 @@ Distributed under the LaTeX Project Public License, version 1.3c or later.
 GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 
 \endpreamble
-\generate{\file{modeltex-base.sty}{\from{modeltex-base.dtx}{package}}}
+\generate{
+  \file{modeltex-base.sty}{\from{modeltex-base.dtx}{package}}
+  \file{modeltex-basic.sty}{\from{modeltex-base.dtx}{basic}}
+}
+\nopreamble
+\nopostamble
+\generate{
+  \file{modeltex-base-minimal.tex}{\from{modeltex-base.dtx}{minimal}}
+  \file{modeltex-base-complex.tex}{\from{modeltex-base.dtx}{complex}}
+  \file{modeltex-base-layout.tex}{\from{modeltex-base.dtx}{layout}}
+  \file{modeltex-base-renderer.tex}{\from{modeltex-base.dtx}{renderer}}
+  \file{modeltex-basic-minimal.tex}{\from{modeltex-base.dtx}{basicminimal}}
+  \file{modeltex-basic-complex.tex}{\from{modeltex-base.dtx}{basiccomplex}}
+  \file{modeltex-base-tests.tex}{\from{modeltex-base.dtx}{test}}
+}
 \endgroup
 \documentclass[a4paper,11pt]{ltxdoc}
 \usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{textcomp}
+\InputIfFileExists{ts1lmr.fd}{}{}
 \usepackage[english]{babel}
-\usepackage{modeltex-base}
+\usepackage{modeltex-basic}
 \EnableCrossrefs
+\setcounter{tocdepth}{1}
 \PageIndex
 \RecordChanges
 \usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
   {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
 \begin{document}
@@ -53,8 +73,10 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \title{The \textsf{modeltex-base} package\thanks{This document corresponds to
 %   \textsf{modeltex-base}~\fileversion, dated~\filedate.}}
 % \author{Geraldo Xexéo\\ PESC/COPPE/UFRJ}
-% \date{19 December 2026}
+% \date{20 December 2026}
 % \maketitle
+% \tableofcontents
+% \clearpage
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-base} is the common core of the family of diagram packages that
@@ -97,25 +119,491 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %
 % \section{For the authors of packages}
 % A package installs the keys in the key family of its arrows with
-% \DescribeMacro{\modeltexLabelInstall}\cs{modeltexLabelInstall}\marg{family}, clears them before
+% \cs{modeltexLabelInstall}\allowbreak\marg{family}, clears them before
 % each arrow with \DescribeMacro{\modeltexLabelReset}\cs{modeltexLabelReset}, and when it draws the
 % text asks \DescribeMacro{\modeltexIfLabelGiven}\cs{modeltexIfLabelGiven}\marg{given}\marg{not given}
 % and uses \DescribeMacro{\modeltexLabelKeys}\cs{modeltexLabelKeys} as the options of the text node.
-% \DescribeMacro{\modeltexIfLabelPos}\cs{modeltexIfLabelPos}\marg{name}\marg{yes}\marg{no}
+% \cs{modeltexIfLabelPos}\allowbreak\marg{name}\allowbreak\marg{yes}\allowbreak\marg{no}
 % tells whether \texttt{label pos} is exactly \meta{name}.
+%
+% \section{From a model to a diagram}
+% A model records things and relationships. A diagram selects what to show,
+% gives each occurrence a position, and chooses which ports the connections
+% use. A visual notation assigns the shapes, line styles and labels.
+% For example, a request can be shown as a box in a general diagram, as a task
+% in BPMN, or as a relationship between participants in another notation.
+% The ModelTeX core follows this distinction in OMG Diagram Definition 1.1.
+% ModelTeX uses TeX declarations for its views. Published OMG interchange
+% formats such as BPMN DI belong in notation-specific readers and writers.
+%
+% \begin{center}
+% \begin{tikzpicture}[node distance=7mm,
+%   stage/.style={draw,rounded corners=2pt,fill=blue!5,
+%     align=center,minimum height=11mm,text width=29mm,font=\small},
+%   flow/.style={-{Stealth},draw=blue!65!black}]
+% \node[stage] (domain) {Domain model\\\scriptsize meaning};
+% \node[stage,right=of domain] (view) {Diagram view\\\scriptsize selection and geometry};
+% \node[stage,right=of view] (renderer) {TikZ drawing\\\scriptsize notation on the page};
+% \draw[flow] (domain) -- (view);
+% \draw[flow] (view) -- (renderer);
+% \end{tikzpicture}
+% \end{center}
+%
+% The shared unit is a \emph{view}. A notation can present one relationship
+% as a line or as a diamond plus multiple lines. The model determines the
+% participants and their roles, the view specifies occurrences and routing,
+% and the notation chooses the appearance. A view can contain a subset of
+% the model and can use different identifiers for different occurrences.
+%
+% \paragraph{What is factored.}
+% The core owns collection, view identifiers, connection and containment
+% checks, the render phases, port aliases and optional layout. It also owns
+% the existing anchors, arrow labels, link routes, node keys and figure fitting.
+% BPMN retains its event and sequence-flow rules, IDEF its ICOM directions,
+% ER its participants and cardinalities, and PERT its scheduling arithmetic.
+% Package-specific glyphs and state cards stay with their notation.
+%
+% \section{The \textsf{modeltex-basic} authoring package}
+% Load \verb|\usepackage{modeltex-basic}| for boxes, edges, groups and ports
+% with fewer arguments. It loads the same core and has no independent view
+% state. \texttt{basicdiagram} takes an optional TikZ key list and delegates
+% to \texttt{modeltexview}.
+%
+% \begin{description}
+% \item[] \cs{BasicNode}\allowbreak\oarg{keys}\allowbreak\marg{id}\allowbreak\marg{label}\par
+% Calls \cs{ModelTeXViewNode} with type \texttt{box}.
+% \item[] \cs{BasicEdge}\allowbreak\oarg{keys}\allowbreak\marg{id}\allowbreak\marg{source}\allowbreak\marg{target}\allowbreak\marg{label}\par
+% Calls \cs{ModelTeXViewEdge} with type \texttt{arrow}.
+% \item[] \cs{BasicGroup}\allowbreak\oarg{keys}\allowbreak\marg{id}\allowbreak\marg{members}\allowbreak\marg{label}\par
+% Calls \cs{ModelTeXViewGroup}. Members are comma-separated identifiers.
+% \item[] \cs{BasicPort}\allowbreak\marg{owner}\allowbreak\marg{name}\allowbreak\marg{anchor}\par
+% Calls \cs{ModelTeXViewPort} with the same arguments. Use
+% \texttt{owner.name} as the endpoint for \cs{BasicEdge}.
+% \end{description}
+%
+% \paragraph{Minimal example.}
+% Load the authoring package once in the preamble. This view contains
+% two boxes and a labelled arrow. The identifiers \texttt{in} and
+% \texttt{out} would remain the same if the printed labels were translated.
+% \VerbatimInput[fontsize=\small,breaklines=true]{modeltex-basic-minimal.tex}
+% \begin{center}\input{modeltex-basic-minimal.tex}\end{center}
+%
+% \paragraph{Complex example.}
+% Here the front end declares an outer group, an inner group, a named port
+% and multiple routes. Use the core annotation command to mark the external
+% service after the view has resolved all anchors.
+% \VerbatimInput[fontsize=\scriptsize,breaklines=true]{modeltex-basic-complex.tex}
+% \begin{center}\diagramfit{\input{modeltex-basic-complex.tex}}\end{center}
+%
+% \section{First view with a forward reference}
+% Load \texttt{modeltex-base} in an ordinary LaTeX document. The snippet
+% below starts with the arrow. The source and destination are resolved
+% after the environment body has been collected. Use a stable, short
+% identifier such as \texttt{request} independently of its printed label.
+% A coordinate containing a comma is enclosed in braces inside an option.
+%
+% \VerbatimInput[fontsize=\small]{modeltex-base-minimal.tex}
+% \begin{center}\input{modeltex-base-minimal.tex}\end{center}
+%
+% In this example \texttt{request.e} chooses the east anchor.
+% The destination uses its west anchor. Try changing the source label and
+% observe that the edge still connects to the same node. Change \texttt{at}
+% to move a node and observe that TikZ recomputes the attachment coordinates.
+%
+% \section{A routed view with groups and semantic ports}
+% A port alias gives an attachment a name such as \texttt{out} or
+% \texttt{input}. When a notation changes the orientation of a symbol, update
+% the alias and reuse the connections. In this example a group frames several
+% nodes. A group can contain a group declared earlier. Group labels identify
+% regions and are independent of the labels on connectors.
+%
+% \VerbatimInput[fontsize=\scriptsize,breaklines=true]{modeltex-base-complex.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-complex.tex}}\end{center}
+%
+% The arrows exercise straight, curved and one-bend orthogonal routes.
+% \texttt{hv} travels horizontally first and \texttt{vh} travels vertically
+% first. \texttt{label pos} selects a side, \texttt{label at} selects the
+% TikZ position along the path operation, \texttt{label align} selects text
+% alignment relative to that position, and \texttt{label rotate} sets an angle.
+% The final annotation uses ordinary TikZ after the declared nodes and
+% connectors exist. \cs{diagramfit} shrinks the drawing when it exceeds the
+% available width. Ports are anchor aliases and do not draw a marker.
+%
+% \section{Placement and notation extensions}
+% Use explicit placements, use relative TikZ placement against earlier nodes,
+% or supply a layout callback. The callback runs after validation and before
+% drawing. A position suggested by the callback is a default. The author's
+% \texttt{at} key takes precedence. The following callback visits nodes in
+% declaration order and sets regular columns. The drawing pins the sink to
+% a different row. The counter is a local count register for the callback.
+%
+% \VerbatimInput[fontsize=\small]{modeltex-base-layout.tex}
+% \begin{center}\input{modeltex-base-layout.tex}\end{center}
+%
+% Automatic layout is a policy a package can supply. A layered graph,
+% a process with swimlanes and a tree have different requirements. The
+% core schedules the policy and records its positions. The callback in
+% this example makes no assumptions about edge directions or crossings.
+%
+% \subsection{Define a notation without changing global TikZ defaults}
+% A renderer callback receives ordinary arguments. It can call a core
+% primitive or make a specialized TikZ shape. A type registered inside a
+% TeX group goes out of scope with that group. Use a prefix such as
+% \texttt{review/action} for the types provided by a package. A node renderer
+% receives keys, identifier and content. An edge renderer receives keys,
+% source, target and content. Its endpoints already have their ports resolved.
+%
+% \VerbatimInput[fontsize=\small]{modeltex-base-renderer.tex}
+% \begin{center}\input{modeltex-base-renderer.tex}\end{center}
+%
+% \clearpage
+% \section{Command contracts}
+% \subsection{Authoring a view}
+% \begin{description}
+% \item[] \texttt{modeltexview}\allowbreak\oarg{TikZ keys}\par
+% Opens a picture and calls \texttt{modeltexcollect}. The latter opens the
+% collection state and renders it at the end. Use \texttt{modeltexcollect}
+% directly inside a package's existing picture when that package owns the
+% picture setup. Declarations belong directly in the environment body.
+% TeX groups made within that body can limit the lifetime of a declaration.
+% Separate views may reuse the same identifiers.
+% \item[] \cs{ModelTeXViewNode}\allowbreak\oarg{keys}\allowbreak\marg{type}\allowbreak\marg{id}\allowbreak\marg{content}\par
+% Looks up the node type and calls \cs{ModelTeXStageNode}. Use this to
+% select a graphical form while supplying editable content and geometry.
+% Node identifiers begin with an ASCII letter or digit and may then also
+% use underscore or hyphen. The callback runs before groups and connectors.
+% A built-in \texttt{box} callback delegates to \cs{modeltexMake}.
+% \item[] \cs{ModelTeXViewEdge}\allowbreak\oarg{keys}\allowbreak\marg{type}\allowbreak\marg{id}\allowbreak\marg{source}\allowbreak\marg{target}\allowbreak\marg{label}\par
+% Looks up the edge type and calls \cs{ModelTeXStageEdge}. The common
+% namespace of node, group and edge identifiers detects duplicates.
+% A source or target may be a node or group, optionally followed by a dot
+% and a port alias or a TikZ anchor. Self-loops and parallel edges can be
+% represented using distinct identifiers. Choose a suitable renderer for
+% a self-loop, such as a callback using TikZ's loop path.
+% A built-in \texttt{arrow} callback delegates to \cs{modeltexLink}.
+% \item[] \cs{ModelTeXViewPort}\allowbreak\marg{node or group}\allowbreak\marg{alias}\allowbreak\marg{anchor}\par
+% Records an alias scoped to its owner. Use \verb|\ModelTeXViewPort{task}{out}{east}|
+% and refer to \texttt{task.out}. The owner is checked at validation time.
+% If no alias matches, the arrow renderer handles ordinary TikZ anchors.
+% \item[] \cs{ModelTeXViewGroup}\allowbreak\oarg{TikZ keys}\allowbreak\marg{id}\allowbreak\marg{members}\allowbreak\marg{label}\par
+% Accepts a comma-separated list of node identifiers or earlier groups.
+% All nodes are drawn first. Groups are then drawn in declaration order on
+% the standard backgrounds layer using TikZ \texttt{fit}. Use a transparent
+% fill for an outer group when its inner group should remain visible.
+% A missing member, empty list or forward reference to another group is an
+% error. This order also excludes containment cycles.
+% \item[] \cs{ModelTeXViewAnnotation}\allowbreak\marg{code}\par
+% Queues a callback after all geometry has been drawn. Use it for manual
+% TikZ adornments referring to resolved coordinates. The callback runs in
+% the picture. Its raw TikZ dependencies are the author's responsibility.
+% \end{description}
+%
+% \subsection{Adapting a package}
+% \begin{description}
+% \item[] \cs{ModelTeXDeclareNodeType}\allowbreak\marg{type}\allowbreak\marg{callback} and\allowbreak \cs{ModelTeXDeclareEdgeType}\allowbreak\marg{type}\allowbreak\marg{callback}\par
+% Install a callback in the current TeX scope. Duplicate keys in the same
+% category are errors. Node and edge renderer types have separate registries.
+% Use the extension example as the contract for callback arguments.
+% \item[] \cs{ModelTeXStageNode}\allowbreak\marg{id}\allowbreak\marg{drawing code}\par
+% Queues specialized drawing code for a node. Use this when the package
+% needs multiple graphical primitives for one declared object. For example,
+% ER can call its existing entity renderer, which draws the box and attributes.
+% This low-level adapter owns its placement. The automatic positions given
+% by \cs{ModelTeXPlaceViewNode} are applied by the typed node renderer.
+% \item[] \cs{ModelTeXStageEdge}\allowbreak\marg{id}\allowbreak\marg{endpoints}\allowbreak\marg{drawing code}\par
+% Queues specialized code after checking the supplied comma-separated
+% endpoint list. Use all participants, including those of a relation represented
+% by a separate diamond. The callback receives no implicit arguments.
+% \item[] \cs{ModelTeXStageConnection}\allowbreak\marg{endpoints}\allowbreak\marg{drawing code}\par
+% Generates a view-local connection ID and calls \cs{ModelTeXStageEdge}.
+% Use it to adapt an existing package command without an edge ID argument.
+% The prefix \texttt{mt-view-edge-} is reserved for generated identifiers.
+% \item[] \cs{ModelTeXIfCollectingTF}\allowbreak\marg{collect branch}\allowbreak\marg{immediate branch}\par
+% Lets an existing package-facing command select between queuing and its
+% existing TikZ implementation. The render phase calls the immediate branch.
+% See the package adapter example below.
+% \item[] \cs{ModelTeXViewLayout}\marg{callback}\par
+% Install the layout for the current view. The last layout callback installed
+% in a view is the one executed.
+% \item[] \cs{ModelTeXMapViewNodes}\marg{callback}\par
+% Visit nodes in declaration order, setting \cs{ModelTeXViewNodeID} for
+% each callback. A callback may use that value to select a position.
+% \item[] \cs{ModelTeXPlaceViewNode}\marg{id}\marg{coordinate}\par
+% Store a default coordinate for a known node while the layout callback
+% runs. Freeze coordinates before loop counters change, as in the placement
+% example. Explicit placement keys on the node take precedence.
+% \end{description}
+%
+% An adapter queues the original call with the original arguments. That
+% keeps notation-specific options in the notation's own parser. The
+% following pattern draws a step with a domain-supplied renderer. Call the
+% command from a declared view to defer it, or within ordinary TikZ to draw
+% immediately. For an existing package the immediate branch uses the renderer
+% that already draws its shape.
+% \begin{Verbatim}[fontsize=\small]
+% \NewDocumentCommand\ReviewStep{O{} m m}{%
+%   \ModelTeXIfCollectingTF
+%     {\ModelTeXStageNode{#2}{\ReviewStep[#1]{#2}{#3}}}
+%     {\modeltexMake{modeltex node}{#1}{#2}{#3}}}
+% \end{Verbatim}
+%
+% \subsection{Failure and isolation}
+% The collector validates all registered endpoints and group members before
+% invoking a drawing callback. An invalid view emits an error naming the
+% offending identifiers and skips the drawing phases. The check covers
+% registered element references. TikZ validates actual shape anchors and
+% free-form coordinates. Layout, label and port state belong to one view or
+% drawing call. The package installs explicitly named default styles and
+% avoids changing generic TikZ defaults. The legacy value storage commands
+% retain their existing behavior for older package code.
+%
+% \section{Verification}
+% DocStrip extracts \texttt{modeltex-base-tests.tex} separately from the
+% runtime package. Run it with \texttt{pdflatex -halt-on-error} and
+% \texttt{lualatex -halt-on-error}. The first test uses callbacks that
+% assert the order of rendering and the resolved endpoint arguments. It
+% declares its connection before either node. A deferred implementation
+% should print \texttt{MODELTeX TEST positive passed}. A missing collector
+% fails at the first declaration. The second test suppresses only the
+% expected diagnostics and checks that no callback ran for an invalid view.
+% A geometry test compares the actual horizontal coordinates with the
+% suggested and pinned positions. The final section checks local type
+% lifetime and compiles ordinary TikZ after views that reuse the same IDs.
+% Each assertion stops the build if the contract is violated.
+%
+% The complete source of the test suite follows. The tests are an executable
+% LaTeX document and are independent of the typeset manual.
+% \VerbatimInput[fontsize=\scriptsize,breaklines=true]{modeltex-base-tests.tex}
+%
+% \section{References and further reading}
+% \begin{itemize}
+% \item Object Management Group. \emph{Diagram Definition}, version 1.1,
+%       2015. \url{https://www.omg.org/spec/DD/1.1}
+% \item C. Bock and M. Elaasar. Reusing metamodels and notation with Diagram
+%       Definition. \emph{Software and Systems Modeling}, 17,
+%       1079--1103, 2018. DOI \texttt{10.1007/s10270-016-0537-x}.
+% \item R. Tamassia. On embedding a graph in the grid with the minimum
+%       number of bends. \emph{SIAM Journal on Computing}, 16(3),
+%       421--444, 1987. DOI \texttt{10.1137/0216030}.
+% \end{itemize}
 %
 % \StopEventually{}
 %
 % \section{Implementation}
 % \iffalse
+%<*minimal>
+\begin{modeltexview}
+  \ModelTeXViewEdge{arrow}{send}{request.e}{review.w}{submit}
+  \ModelTeXViewNode[at={(0,0)}]{box}{request}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{box}{review}{Review}
+\end{modeltexview}
+%</minimal>
+%<*complex>
+\begin{modeltexview}[font=\small]
+  \ModelTeXViewNode[at={(0,0)},color=orange!12]{box}{client}{Client}
+  \ModelTeXViewNode[at={(2.8,0)},color=blue!9]{box}{intake}{Intake}
+  \ModelTeXViewNode[at={(2.8,-2)},color=orange!12]{box}{details}{Get details}
+  \ModelTeXViewNode[at={(5.6,0)},color=blue!9]{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(8.4,0)},color=blue!9]{box}{review}{Review}
+  \ModelTeXViewNode[at={(8.4,-2)},color=orange!12]{box}{escalate}{Escalate}
+  \ModelTeXViewNode[at={(11.2,0)},color=green!11]{box}{resolve}{Resolve}
+  \ModelTeXViewNode[at={(11.2,-2)},color=blue!9]{box}{expert}{Expert}
+  \ModelTeXViewNode[at={(14.3,0)},color=green!11]{box}{notify}{Notify}
+  \ModelTeXViewNode[at={(14.3,-2)},color=green!11]{box}{archive}{Archive}
+  \ModelTeXViewGroup[draw=blue!55]{triage}{intake,details}{Triage}
+  \ModelTeXViewGroup[draw=blue!55]{work}{queue,review,escalate,resolve,expert}
+    {Case work}
+  \ModelTeXViewGroup[draw=green!45!black]{outcome}{notify,archive}{Outcome}
+  \ModelTeXViewGroup[draw=black!55,inner sep=19pt]{system}
+    {triage,work,outcome}{Service}
+  \ModelTeXViewPort{client}{out}{east}
+  \ModelTeXViewPort{intake}{incoming}{west}
+  \ModelTeXViewEdge{arrow}{submit}{client.out}{intake.incoming}{submit}
+  \ModelTeXViewEdge{arrow}{admit}{intake.e}{queue.w}{admit}
+  \ModelTeXViewEdge{arrow}{assign}{queue.e}{review.w}{assign}
+  \ModelTeXViewEdge{arrow}{approve}{review.e}{resolve.w}{approve}
+  \ModelTeXViewEdge{arrow}{answer}{resolve.e}{notify.w}{answer}
+  \ModelTeXViewEdge[label pos=e]{arrow}{file}{notify.s}{archive.n}{file}
+  \ModelTeXViewEdge[label pos=e]{arrow}{clarify}{intake.s}{details.n}{incomplete}
+  \ModelTeXViewEdge[route=curved,bend=-30,label pos=w]
+    {arrow}{reply}{details.w}{client.s}{request details}
+  \ModelTeXViewEdge[label pos=e]{arrow}{exception}{review.s}{escalate.n}{exception}
+  \ModelTeXViewEdge{arrow}{consult}{escalate.e}{expert.w}{consult}
+  \ModelTeXViewEdge[route=curved,bend=-32,label pos=e]
+    {arrow}{advice}{expert.n}{resolve.s}{advice}
+  \ModelTeXViewEdge[route=hv,label pos=sw,label at=.33]
+    {arrow}{resume}{details.e}{queue.s}{resubmit}
+  \ModelTeXViewAnnotation{\node[below=4pt of system,font=\scriptsize]
+    {Case resolution with alternate paths for clarification and escalation};}
+\end{modeltexview}
+%</complex>
+%<*layout>
+\begingroup
+\newcount\ModelTeXExampleColumn
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXExampleColumn=0
+    \ModelTeXMapViewNodes{%
+      \advance\ModelTeXExampleColumn by 1
+      \edef\PlaceExampleNode{\noexpand\ModelTeXPlaceViewNode
+        {\ModelTeXViewNodeID}{(3*\the\ModelTeXExampleColumn,0)}}%
+      \PlaceExampleNode}}
+  \ModelTeXViewNode{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(6,-1)}]{box}{sink}{Sink}
+  \ModelTeXViewEdge[route=hv]{arrow}{send}{queue.e}{sink.n}{}
+\end{modeltexview}
+\endgroup
+%</layout>
+%<*renderer>
+\begingroup
+\newcommand\ReviewActionRenderer[3]{%
+  \modeltexMake{modeltex node,rounded corners,fill=blue!8}{#1}{#2}{#3}}
+\newcommand\ReviewHandoffRenderer[4]{%
+  \modeltexLink[style={dashed},#1]{#2}{#3}{#4}}
+\ModelTeXDeclareNodeType{review/action}{\ReviewActionRenderer}
+\ModelTeXDeclareEdgeType{review/handoff}{\ReviewHandoffRenderer}
+\begin{modeltexview}
+  \ModelTeXViewNode[at={(0,0)}]{review/action}{draft}{Draft}
+  \ModelTeXViewNode[at={(4,0)}]{review/action}{check}{Check}
+  \ModelTeXViewEdge{review/handoff}{send}{draft.e}{check.w}{handoff}
+\end{modeltexview}
+\endgroup
+%</renderer>
+%<*basicminimal>
+\begin{basicdiagram}
+  \BasicNode{in}{Input}
+  \BasicNode[at={(4,0)}]{out}{Output}
+  \BasicEdge{send}{in.e}{out.w}{data}
+\end{basicdiagram}
+%</basicminimal>
+%<*basiccomplex>
+\begin{basicdiagram}
+  \BasicEdge{issue}{client.out}{queue.w}{submit}
+  \BasicPort{client}{out}{east}
+  \BasicNode[color=orange!12]{client}{Client}
+  \BasicNode[at={(3,0)},color=blue!9]{queue}{Queue}
+  \BasicNode[at={(6,0)},color=blue!9]{worker}{Worker}
+  \BasicNode[at={(8.8,0)},color=green!11]{archive}{Archive}
+  \BasicNode[at={(6,-2)},color=orange!12]{retry}{Retry}
+  \BasicGroup{processing}{queue,worker,retry}{Processing}
+  \BasicGroup[inner sep=10pt]{service}{processing,archive}{Service}
+  \BasicEdge{dispatch}{queue.e}{worker.w}{dispatch}
+  \BasicEdge{save}{worker.e}{archive.w}{save}
+  \BasicEdge[label pos=e]{failed}{worker.s}{retry.n}{failed}
+  \BasicEdge[route=hv,label pos=s]{again}{retry.w}{queue.s}{requeue}
+  \ModelTeXViewAnnotation{\node[below=4pt of service,font=\scriptsize]
+    {Submission and retry flow};}
+\end{basicdiagram}
+%</basiccomplex>
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-basic}
+\ExplSyntaxOn
+\seq_new:N \l__modeltex_test_trace_seq
+\msg_new:nnn {modeltex-test} {failed} {#1}
+\cs_new_protected:Npn \__modeltex_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {modeltex-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ModelTeXTestNode {m m m}
+  {
+    \seq_put_right:Nn \l__modeltex_test_trace_seq {#2}
+    \modeltexMake{modeltex~node}{#1}{#2}{#3}
+  }
+\NewDocumentCommand \ModelTeXTestEdge {m m m m}
+  {
+    \__modeltex_test_assert:nn {#2}{a.e}
+    \__modeltex_test_assert:nn {#3}{b.w}
+    \__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{a,b}
+    \modeltexLink[#1]{#2}{#3}{#4}
+  }
+\NewDocumentCommand \ModelTeXTestFailNode {m m m}
+  {\msg_fatal:nnn {modeltex-test}{failed}{An~invalid~view~reached~the~renderer.}}
+\NewDocumentCommand \ModelTeXTestAssertLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_node_types_prop {test/node}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~renderer~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {modeltex-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \ModelTeXTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+    \msg_redirect_name:nnn {modeltex}{group-member}{warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Forward references and aliases resolve before callbacks use them.
+\begingroup
+\ModelTeXDeclareNodeType{test/node}{\ModelTeXTestNode}
+\ModelTeXDeclareEdgeType{test/edge}{\ModelTeXTestEdge}
+\begin{modeltexview}
+  \ModelTeXViewEdge{test/edge}{link}{a.out}{b.in}{submit}
+  \ModelTeXViewPort{a}{out}{e}
+  \ModelTeXViewPort{b}{in}{w}
+  \ModelTeXViewNode{test/node}{a}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{test/node}{b}{Review}
+\end{modeltexview}
+\endgroup
+\ModelTeXTestAssertLocal
+\typeout{MODELTeX TEST positive passed}
+
+% Expected errors suppress all callbacks, including earlier valid nodes.
+\begingroup
+\ModelTeXTestExpectedErrors
+\ModelTeXDeclareNodeType{test/fail}{\ModelTeXTestFailNode}
+\begin{modeltexview}
+  \ModelTeXViewNode{test/fail}{a}{This must not draw}
+  \ModelTeXViewNode{test/fail}{a}{Duplicate identifier}
+  \ModelTeXViewEdge{arrow}{link}{a}{missing}{Unknown endpoint}
+  \ModelTeXViewGroup{cycle}{cycle}{Circular containment}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST invalid view passed}
+
+% Suggested geometry is honored unless the author places the node explicitly.
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXPlaceViewNode{suggested}{(2,0)}%
+    \ModelTeXPlaceViewNode{pinned}{(3,0)}}
+  \ModelTeXViewNode{box}{suggested}{Suggested}
+  \ModelTeXViewNode[at={(5,0)}]{box}{pinned}{Pinned}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestPosition{suggested}{2cm}%
+    \ModelTeXTestPosition{pinned}{5cm}}
+\end{modeltexview}
+\typeout{MODELTeX TEST geometry passed}
+
+% A second view reuses the identifiers, then ordinary TikZ still works.
+\input{modeltex-base-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-base-complex.tex}}\par
+\input{modeltex-base-layout.tex}
+\input{modeltex-base-renderer.tex}
+\input{modeltex-basic-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-basic-complex.tex}}\par
+\begin{modeltexview}
+  \ModelTeXViewNode[color=red!20]{box}{a}{First view}
+\end{modeltexview}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Second view}
+\end{modeltexview}
+\begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
+\typeout{MODELTeX TEST isolated view passed}
+\end{document}
+%</test>
+% \fi
+% \iffalse
 %<*package>
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/19 v0.4.1 common core of the ModelTeX diagram packages]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.5.0 shared ModelTeX view and rendering core]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 %    \end{modeltexmanualcode}
 % \subsection{Folder and fitting}
 %    \begin{modeltexmanualcode}
@@ -217,7 +705,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
 \newcommand\modeltexLink[4][]{%
   \begingroup
-  \let\modeltex@route\modeltex@defroute\def\modeltex@lstyle{}%
+  \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@lstyle{}%
   \pgfqkeys{/modeltex/link}{#1}%
   \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
   \def\modeltex@tmpa{#4}%
@@ -235,7 +723,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %    \end{modeltexmanualcode}
 % \subsection{Making a node from the keys of the easy language}
 % Every easy language of the family draws elements with the same keys: \texttt{at=} (a coordinate), \texttt{number=}, \texttt{color=} (fill) and any TikZ key.
-% \cs{modeltexMake}\marg{style}\marg{keys}\marg{id}\marg{text} reads them and draws the node; the number is left in \cs{modeltexNum} for a \texttt{path picture}
+% \cs{modeltexMake}\allowbreak\marg{style}\allowbreak\marg{keys}\allowbreak\marg{id}\allowbreak\marg{text} reads them and draws the node; the number is left in \cs{modeltexNum} for a \texttt{path picture}
 % (a label in the corner of the box). \texttt{modeltexpicture} is a plain \texttt{tikzpicture} that every package may use for its environments.
 %    \begin{modeltexmanualcode}
 \def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}\def\modeltexNum{}
@@ -245,7 +733,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \begingroup
   \def\modeltex@at{(0,0)}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}%
   \pgfqkeys{/modeltex/make}{#2}%
-  \global\let\modeltexNum\modeltex@num
+  \let\modeltexNum\modeltex@num
   \edef\modeltex@do{\noexpand\node[#1\ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi\unexpanded\expandafter{\modeltex@rest}] (#3)
     at \modeltex@at {\unexpanded{#4}};}%
   \modeltex@do
@@ -254,7 +742,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %    \end{modeltexmanualcode}
 % \subsection{Values by name and comma lists}
 % Packages that compute a diagram (a network, a tree) keep one value per element: \cs{modeltexSet}\marg{name}\marg{value} stores it globally and
-% \cs{modeltexGet}\marg{name} expands to it (name, for instance, \texttt{es@A}). \cs{modeltexEach}\marg{comma list}\marg{cs}\marg{body} runs \meta{body} with
+% \cs{modeltexGet}\marg{name} expands to it (name, for instance, \texttt{es@A}). \cs{modeltexEach}\allowbreak\marg{comma list}\allowbreak\marg{cs}\allowbreak\marg{body} runs \meta{body} with
 % \meta{cs} set to each non-empty item; spaces around the items are ignored.
 %    \begin{modeltexmanualcode}
 \def\modeltexSet#1#2{\expandafter\xdef\csname modeltex@v@#1\endcsname{#2}}
@@ -264,9 +752,395 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
 
 %    \end{modeltexmanualcode}
+% \subsection{Declared diagram views}
+% \paragraph{State and diagnostics.}
+% The collector needs one identity table and
+% ordered queues for the drawing phases. Properties and sequences are
+% local to the view's environment group. Type registration is local to
+% the caller's group and independent of the view queues. The diagnostics
+% distinguish structural errors from requests outside their owning phase.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\prop_new:N \l__modeltex_view_items_prop
+\prop_new:N \l__modeltex_view_ports_prop
+\prop_new:N \l__modeltex_view_placements_prop
+\seq_new:N \l__modeltex_view_nodes_seq
+\seq_new:N \l__modeltex_view_groups_seq
+\prop_new:N \l__modeltex_view_group_order_prop
+\seq_new:N \l__modeltex_view_edges_seq
+\seq_new:N \l__modeltex_view_checks_seq
+\seq_new:N \l__modeltex_view_annotations_seq
+\prop_new:N \l__modeltex_node_types_prop
+\prop_new:N \l__modeltex_edge_types_prop
+\tl_new:N \l__modeltex_view_layout_tl
+\tl_new:N \l__modeltex_source_tl
+\tl_new:N \l__modeltex_target_tl
+\tl_new:N \l__modeltex_fit_tl
+\int_new:N \l__modeltex_view_edge_int
+\bool_new:N \l__modeltex_collecting_bool
+\bool_new:N \l__modeltex_layout_running_bool
+\bool_new:N \l__modeltex_view_valid_bool
+\msg_new:nnn {modeltex} {outside-view}
+  {Declare~diagram~elements~inside~a~ModelTeX~view.}
+\msg_new:nnn {modeltex} {invalid-id}
+  {Invalid~diagram~identifier~'#1'.~Use~letters,~digits,~underscore,~or~hyphen.}
+\msg_new:nnn {modeltex} {outside-layout}
+  {Set~view~positions~inside~the~layout~callback.}
+\msg_new:nnn {modeltex} {unknown-placement}
+  {No~node~named~'#1'~exists~in~the~view.}
+\msg_new:nnn {modeltex} {duplicate-id}
+  {Diagram~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex} {unknown-endpoint}
+  {Diagram~element~'#1'~references~unknown~endpoint~'#2'.}
+\msg_new:nnn {modeltex} {unknown-type}
+  {Unknown~diagram~renderer~type~'#1'.}
+\msg_new:nnn {modeltex} {duplicate-type}
+  {Diagram~renderer~type~'#1'~is~already~registered.}
+\msg_new:nnn {modeltex} {group-member}
+  {Group~'#1'~needs~a~node~or~an~earlier~group~as~member;~got~'#2'.}
+%    \end{modeltexmanualcode}
+% \paragraph{Collection and rendering.}
+% The two environments own the lifecycle.
+% The begin routine clears inherited state, including the layout callback.
+% The render routine checks references before drawing. It invokes the
+% layout once, renders nodes in order, then groups, connections and
+% annotations. The collection predicate is false during rendering so
+% notation adapters can reuse their original drawing commands.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_view_begin:
+  {
+    \prop_clear:N \l__modeltex_view_items_prop
+    \prop_clear:N \l__modeltex_view_ports_prop
+    \prop_clear:N \l__modeltex_view_placements_prop
+    \seq_clear:N \l__modeltex_view_nodes_seq
+    \seq_clear:N \l__modeltex_view_groups_seq
+    \prop_clear:N \l__modeltex_view_group_order_prop
+    \seq_clear:N \l__modeltex_view_edges_seq
+    \seq_clear:N \l__modeltex_view_checks_seq
+    \seq_clear:N \l__modeltex_view_annotations_seq
+    \tl_clear:N \l__modeltex_view_layout_tl
+    \int_zero:N \l__modeltex_view_edge_int
+    \bool_set_false:N \l__modeltex_layout_running_bool
+    \bool_set_true:N \l__modeltex_collecting_bool
+    \bool_set_true:N \l__modeltex_view_valid_bool
+  }
+\cs_new_protected:Npn \__modeltex_view_render:
+  {
+    \bool_set_false:N \l__modeltex_collecting_bool
+    \seq_map_inline:Nn \l__modeltex_view_checks_seq {##1}
+    \bool_if:NT \l__modeltex_view_valid_bool
+      {
+        \bool_set_true:N \l__modeltex_layout_running_bool
+        \tl_use:N \l__modeltex_view_layout_tl
+        \bool_set_false:N \l__modeltex_layout_running_bool
+        \seq_map_inline:Nn \l__modeltex_view_nodes_seq {\use_ii:nn ##1}
+        \seq_map_inline:Nn \l__modeltex_view_groups_seq {##1}
+        \seq_map_inline:Nn \l__modeltex_view_edges_seq {##1}
+        \seq_map_inline:Nn \l__modeltex_view_annotations_seq {##1}
+      }
+  }
+\NewDocumentEnvironment{modeltexcollect}{}
+  {\__modeltex_view_begin:}
+  {\__modeltex_view_render:}
+\NewDocumentEnvironment{modeltexview}{O{}}
+  {\begin{tikzpicture}[#1]\begin{modeltexcollect}}
+  {\end{modeltexcollect}\end{tikzpicture}}
+\NewDocumentCommand \ModelTeXIfCollectingTF {+m +m}
+  {\bool_if:NTF \l__modeltex_collecting_bool {#1} {#2}}
+%    \end{modeltexmanualcode}
+% \paragraph{Declare one object and validate its references.}
+% The public staging
+% commands call the declaration helper. It checks the identifier and
+% inserts the object once, then calls the supplied queue operation.
+% Reference checks use the complete view. For an endpoint split off its
+% anchor suffix for the identifier lookup. A group is restricted to nodes
+% and earlier groups. Bad entries invalidate the view before rendering.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_declare:nnn #1#2#3
+  {
+    \bool_if:NTF \l__modeltex_collecting_bool
+      {
+        \regex_match:nnTF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} {#1}
+          {
+            \prop_if_in:NnTF \l__modeltex_view_items_prop {#1}
+              {\__modeltex_view_error:nn {duplicate-id} {#1}}
+              {\prop_put:Nnn \l__modeltex_view_items_prop {#1} {#2} #3}
+          }
+          {\__modeltex_view_error:nn {invalid-id} {#1}}
+      }
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\cs_new_protected:Npn \__modeltex_view_error:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnn {modeltex} {#1} {#2}
+  }
+\cs_new_protected:Npn \__modeltex_view_check:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl {\tl_to_str:n {#2}}
+    \regex_replace_once:nnN {\..*\Z} {} \l_tmpa_tl
+    \prop_get:NVNTF \l__modeltex_view_items_prop \l_tmpa_tl \l_tmpb_tl
+      {\tl_if_eq:NnT \l_tmpb_tl {edge} {\__modeltex_bad_endpoint:nn {#1} {#2}}}
+      {\__modeltex_bad_endpoint:nn {#1} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_bad_endpoint:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {unknown-endpoint} {#1} {#2}
+  }
+\cs_new_protected:Npn \__modeltex_group_check:nn #1#2
+  {
+    \prop_get:NnNTF \l__modeltex_view_items_prop {#2} \l_tmpa_tl
+      {
+        \str_case:VnF \l_tmpa_tl
+          {
+            {node} {}
+            {group}
+              {
+                \prop_get:NnN \l__modeltex_view_group_order_prop {#1} \l_tmpa_tl
+                \prop_get:NnN \l__modeltex_view_group_order_prop {#2} \l_tmpb_tl
+                \int_compare:nNnF {\l_tmpb_tl} < {\l_tmpa_tl}
+                  {\__modeltex_bad_group:nn {#1} {#2}}
+              }
+          }
+          {\__modeltex_bad_group:nn {#1} {#2}}
+      }
+      {\__modeltex_bad_group:nn {#1} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_bad_group:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {group-member} {#1} {#2}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Staging API for notation packages.}
+% Store a node's code with its ID,
+% and store a connection's code with deferred checks of its participants.
+% The adapter without an explicit ID advances a view-local counter and
+% uses the same checked registration path. Package commands provide their
+% own drawing callback so their option parsing and semantics can be reused.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXStageNode {m +m}
+  {
+    \__modeltex_declare:nnn {#1} {node}
+      {\seq_put_right:Nn \l__modeltex_view_nodes_seq {{#1}{#2}}}
+  }
+\NewDocumentCommand \ModelTeXStageEdge {m m +m}
+  {
+    \__modeltex_declare:nnn {#1} {edge}
+      {
+        \clist_map_inline:nn {#2}
+          {\seq_put_right:Nn \l__modeltex_view_checks_seq {\__modeltex_view_check:nn {#1}{##1}}}
+        \seq_put_right:Nn \l__modeltex_view_edges_seq {#3}
+      }
+  }
+\NewDocumentCommand \ModelTeXStageConnection {m +m}
+  {
+    \int_incr:N \l__modeltex_view_edge_int
+    \exp_args:Ne \ModelTeXStageEdge
+      {mt-view-edge-\int_use:N \l__modeltex_view_edge_int}{#1}{#2}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Layout and annotations.}
+% The layout installer records a callback for
+% the current view. Its code can map node identifiers in declaration
+% order and supply a coordinate for each node. Typed node rendering
+% applies those defaults before explicit keys. An annotation is queued
+% for the final phase because it can refer to any rendered element.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXViewLayout {+m}
+  {
+    \ModelTeXIfCollectingTF
+      {\tl_set:Nn \l__modeltex_view_layout_tl {#1}}
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\NewDocumentCommand \ModelTeXMapViewNodes {+m}
+  {\seq_map_inline:Nn \l__modeltex_view_nodes_seq {\__modeltex_map_node:nnn {#1} ##1}}
+\cs_new_protected:Npn \__modeltex_map_node:nnn #1#2#3
+  {\cs_set:Npn \ModelTeXViewNodeID {#2} #1}
+\NewDocumentCommand \ModelTeXPlaceViewNode {m m}
+  {
+    \bool_if:NTF \l__modeltex_layout_running_bool
+      {
+        \prop_get:NnNTF \l__modeltex_view_items_prop {#1} \l_tmpa_tl
+          {
+            \tl_if_eq:NnTF \l_tmpa_tl {node}
+              {\prop_put:Nnn \l__modeltex_view_placements_prop {#1} {#2}}
+              {\msg_error:nnn {modeltex} {unknown-placement} {#1}}
+          }
+          {\msg_error:nnn {modeltex} {unknown-placement} {#1}}
+      }
+      {\msg_error:nn {modeltex} {outside-layout}}
+  }
+\NewDocumentCommand \ModelTeXViewAnnotation {+m}
+  {
+    \ModelTeXIfCollectingTF
+      {\seq_put_right:Nn \l__modeltex_view_annotations_seq {#1}}
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Renderer registration and typed nodes.}
+% A type key maps to a callable
+% macro. A typed node delegates storage to the staging API. During
+% rendering, look up its callback and freeze any suggested coordinate
+% before invoking it. Preserve label and option tokens so the callback can
+% process LaTeX and TikZ syntax itself.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_register:Nnn #1#2#3
+  {
+    \prop_if_in:NnTF #1 {#2}
+      {\msg_error:nnn {modeltex} {duplicate-type} {#2}}
+      {\prop_put:Nnn #1 {#2} {#3}}
+  }
+\NewDocumentCommand \ModelTeXDeclareNodeType {m m}
+  {\__modeltex_register:Nnn \l__modeltex_node_types_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareEdgeType {m m}
+  {\__modeltex_register:Nnn \l__modeltex_edge_types_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXViewNode {O{} m m +m}
+  {
+    \prop_if_in:NnTF \l__modeltex_node_types_prop {#2}
+      {\ModelTeXStageNode{#3}{\__modeltex_render_node:nnnn {#1}{#2}{#3}{#4}}}
+      {\__modeltex_view_error:nn {unknown-type} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_render_node:nnnn #1#2#3#4
+  {
+    \prop_get:NnN \l__modeltex_node_types_prop {#2} \l_tmpa_tl
+    \prop_get:NnNTF \l__modeltex_view_placements_prop {#3} \l_tmpb_tl
+      {
+        \use:e
+          {
+            \exp_not:V \l_tmpa_tl
+              {at={\exp_not:V \l_tmpb_tl},\exp_not:n {#1}}
+              {\exp_not:n {#3}} {\exp_not:n {#4}}
+          }
+      }
+      {\tl_use:N \l_tmpa_tl {#1}{#3}{#4}}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Visual containment.}
+% The group command records its members and
+% declaration ordinal and schedules a membership check. The renderer
+% builds a fit list and draws the boundary in the picture's background
+% layer. Nested groups are fitted before the enclosing group so the
+% latter can use their bounds.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXViewGroup {O{} m m +m}
+  {
+    \__modeltex_declare:nnn {#2} {group}
+      {
+        \prop_put:Nne \l__modeltex_view_group_order_prop {#2}
+          {\int_eval:n {\seq_count:N \l__modeltex_view_groups_seq + 1}}
+        \clist_if_empty:nT {#3} {\__modeltex_bad_group:nn {#2}{(empty)}}
+        \clist_map_inline:nn {#3}
+          {\seq_put_right:Nn \l__modeltex_view_checks_seq {\__modeltex_group_check:nn {#2}{##1}}}
+        \seq_put_right:Nn \l__modeltex_view_groups_seq
+          {\__modeltex_render_group:nnnn {#1}{#2}{#3}{#4}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_render_group:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l__modeltex_fit_tl
+    \clist_map_inline:nn {#3} {\tl_put_right:Nn \l__modeltex_fit_tl {(##1)}}
+    \begin{scope}[on~background~layer]
+      \node[draw,dashed,inner~sep=5pt,fit/.expanded={\l__modeltex_fit_tl},#1] (#2) {};
+      \tl_if_blank:nF {#4} {\node[above=1pt,font=\small] at (#2.north) {#4};}
+    \end{scope}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Port aliases.}
+% Store each alias under the key formed from its owner
+% and its alias. Its target is an ordinary TikZ endpoint. The deferred
+% validator checks the owner. Typed connections resolve aliases before
+% passing the endpoints to the selected edge renderer.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXViewPort {m m m}
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \prop_if_in:NnTF \l__modeltex_view_ports_prop {#1.#2}
+          {\__modeltex_view_error:nn {duplicate-id} {#1.#2}}
+          {
+            \regex_match:nnTF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} {#2}
+              {
+                \prop_put:Nnn \l__modeltex_view_ports_prop {#1.#2} {#1.#3}
+                \seq_put_right:Nn \l__modeltex_view_checks_seq
+                  {\__modeltex_view_check:nn {#1.#2}{#1}}
+              }
+              {\__modeltex_view_error:nn {invalid-id} {#2}}
+          }
+      }
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\cs_new_protected:Npn \__modeltex_view_endpoint:Nn #1#2
+  {
+    \prop_get:NnNTF \l__modeltex_view_ports_prop {#2} #1
+      {} {\tl_set:Nn #1 {#2}}
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{Typed edges and default renderers.}
+% A typed edge queues a callback
+% and validates its endpoints through the same path as a package adapter.
+% Just before rendering, resolve the two endpoint tokens and pass the
+% unchanged keys and label to the callback. The bundled box and arrow
+% callbacks delegate to the existing node and path primitives.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXViewEdge {O{} m m m m +m}
+  {
+    \prop_if_in:NnTF \l__modeltex_edge_types_prop {#2}
+      {\ModelTeXStageEdge{#3}{#4,#5}{\__modeltex_render_edge:nnnnn {#1}{#2}{#4}{#5}{#6}}}
+      {\__modeltex_view_error:nn {unknown-type} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_render_edge:nnnnn #1#2#3#4#5
+  {
+    \prop_get:NnN \l__modeltex_edge_types_prop {#2} \l_tmpa_tl
+    \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#3}
+    \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#4}
+    \use:e
+      {
+        \exp_not:V \l_tmpa_tl {\exp_not:n {#1}}
+        {\exp_not:V \l__modeltex_source_tl}
+        {\exp_not:V \l__modeltex_target_tl} {\exp_not:n {#5}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_box:nnn #1#2#3
+  {\modeltexMake{modeltex~node}{#1}{#2}{#3}}
+\cs_new_protected:Npn \__modeltex_arrow:nnnn #1#2#3#4
+  {\modeltexLink[#1]{#2}{#3}{#4}}
+\ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
+\ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
 %
+
+% \subsection{General-purpose authoring front end}
+% The authoring commands provide a short public vocabulary for the built-in
+% box and arrow types. They forward the keys, identifiers and contents to
+% the view API without expanding them. The front end shares the collector
+% and state lifetime of the core, and is generated as a separate package.
+% \iffalse
+%<*basic>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-basic}[2026/12/20 v0.1.0 ModelTeX general-purpose views]
+\RequirePackage{modeltex-base}[2026/12/20]
+\NewDocumentEnvironment{basicdiagram}{O{}}
+  {\begin{modeltexview}[#1]}
+  {\end{modeltexview}}
+\NewDocumentCommand\BasicNode{O{} m +m}
+  {\ModelTeXViewNode[#1]{box}{#2}{#3}}
+\NewDocumentCommand\BasicEdge{O{} m m m +m}
+  {\ModelTeXViewEdge[#1]{arrow}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand\BasicGroup{O{} m m +m}
+  {\ModelTeXViewGroup[#1]{#2}{#3}{#4}}
+\NewDocumentCommand\BasicPort{m m m}
+  {\ModelTeXViewPort{#1}{#2}{#3}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</basic>
+% \fi
 % \Finale
 \endinput

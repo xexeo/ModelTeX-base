@@ -1,0 +1,38 @@
+\begin{modeltexview}[font=\small]
+  \ModelTeXViewNode[at={(0,0)},color=orange!12]{box}{client}{Client}
+  \ModelTeXViewNode[at={(2.8,0)},color=blue!9]{box}{intake}{Intake}
+  \ModelTeXViewNode[at={(2.8,-2)},color=orange!12]{box}{details}{Get details}
+  \ModelTeXViewNode[at={(5.6,0)},color=blue!9]{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(8.4,0)},color=blue!9]{box}{review}{Review}
+  \ModelTeXViewNode[at={(8.4,-2)},color=orange!12]{box}{escalate}{Escalate}
+  \ModelTeXViewNode[at={(11.2,0)},color=green!11]{box}{resolve}{Resolve}
+  \ModelTeXViewNode[at={(11.2,-2)},color=blue!9]{box}{expert}{Expert}
+  \ModelTeXViewNode[at={(14.3,0)},color=green!11]{box}{notify}{Notify}
+  \ModelTeXViewNode[at={(14.3,-2)},color=green!11]{box}{archive}{Archive}
+  \ModelTeXViewGroup[draw=blue!55]{triage}{intake,details}{Triage}
+  \ModelTeXViewGroup[draw=blue!55]{work}{queue,review,escalate,resolve,expert}
+    {Case work}
+  \ModelTeXViewGroup[draw=green!45!black]{outcome}{notify,archive}{Outcome}
+  \ModelTeXViewGroup[draw=black!55,inner sep=19pt]{system}
+    {triage,work,outcome}{Service}
+  \ModelTeXViewPort{client}{out}{east}
+  \ModelTeXViewPort{intake}{incoming}{west}
+  \ModelTeXViewEdge{arrow}{submit}{client.out}{intake.incoming}{submit}
+  \ModelTeXViewEdge{arrow}{admit}{intake.e}{queue.w}{admit}
+  \ModelTeXViewEdge{arrow}{assign}{queue.e}{review.w}{assign}
+  \ModelTeXViewEdge{arrow}{approve}{review.e}{resolve.w}{approve}
+  \ModelTeXViewEdge{arrow}{answer}{resolve.e}{notify.w}{answer}
+  \ModelTeXViewEdge[label pos=e]{arrow}{file}{notify.s}{archive.n}{file}
+  \ModelTeXViewEdge[label pos=e]{arrow}{clarify}{intake.s}{details.n}{incomplete}
+  \ModelTeXViewEdge[route=curved,bend=-30,label pos=w]
+    {arrow}{reply}{details.w}{client.s}{request details}
+  \ModelTeXViewEdge[label pos=e]{arrow}{exception}{review.s}{escalate.n}{exception}
+  \ModelTeXViewEdge{arrow}{consult}{escalate.e}{expert.w}{consult}
+  \ModelTeXViewEdge[route=curved,bend=-32,label pos=e]
+    {arrow}{advice}{expert.n}{resolve.s}{advice}
+  \ModelTeXViewEdge[route=hv,label pos=sw,label at=.33]
+    {arrow}{resume}{details.e}{queue.s}{resubmit}
+  \ModelTeXViewAnnotation{\node[below=4pt of system,font=\scriptsize]
+    {Case resolution with alternate paths for clarification and escalation};}
+\end{modeltexview}
+

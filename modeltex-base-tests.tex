@@ -1,0 +1,94 @@
+\documentclass{article}
+\usepackage{modeltex-basic}
+\ExplSyntaxOn
+\seq_new:N \l__modeltex_test_trace_seq
+\msg_new:nnn {modeltex-test} {failed} {#1}
+\cs_new_protected:Npn \__modeltex_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {modeltex-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ModelTeXTestNode {m m m}
+  {
+    \seq_put_right:Nn \l__modeltex_test_trace_seq {#2}
+    \modeltexMake{modeltex~node}{#1}{#2}{#3}
+  }
+\NewDocumentCommand \ModelTeXTestEdge {m m m m}
+  {
+    \__modeltex_test_assert:nn {#2}{a.e}
+    \__modeltex_test_assert:nn {#3}{b.w}
+    \__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{a,b}
+    \modeltexLink[#1]{#2}{#3}{#4}
+  }
+\NewDocumentCommand \ModelTeXTestFailNode {m m m}
+  {\msg_fatal:nnn {modeltex-test}{failed}{An~invalid~view~reached~the~renderer.}}
+\NewDocumentCommand \ModelTeXTestAssertLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_node_types_prop {test/node}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~renderer~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {modeltex-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \ModelTeXTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+    \msg_redirect_name:nnn {modeltex}{group-member}{warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begingroup
+\ModelTeXDeclareNodeType{test/node}{\ModelTeXTestNode}
+\ModelTeXDeclareEdgeType{test/edge}{\ModelTeXTestEdge}
+\begin{modeltexview}
+  \ModelTeXViewEdge{test/edge}{link}{a.out}{b.in}{submit}
+  \ModelTeXViewPort{a}{out}{e}
+  \ModelTeXViewPort{b}{in}{w}
+  \ModelTeXViewNode{test/node}{a}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{test/node}{b}{Review}
+\end{modeltexview}
+\endgroup
+\ModelTeXTestAssertLocal
+\typeout{MODELTeX TEST positive passed}
+
+\begingroup
+\ModelTeXTestExpectedErrors
+\ModelTeXDeclareNodeType{test/fail}{\ModelTeXTestFailNode}
+\begin{modeltexview}
+  \ModelTeXViewNode{test/fail}{a}{This must not draw}
+  \ModelTeXViewNode{test/fail}{a}{Duplicate identifier}
+  \ModelTeXViewEdge{arrow}{link}{a}{missing}{Unknown endpoint}
+  \ModelTeXViewGroup{cycle}{cycle}{Circular containment}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST invalid view passed}
+
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXPlaceViewNode{suggested}{(2,0)}%
+    \ModelTeXPlaceViewNode{pinned}{(3,0)}}
+  \ModelTeXViewNode{box}{suggested}{Suggested}
+  \ModelTeXViewNode[at={(5,0)}]{box}{pinned}{Pinned}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestPosition{suggested}{2cm}%
+    \ModelTeXTestPosition{pinned}{5cm}}
+\end{modeltexview}
+\typeout{MODELTeX TEST geometry passed}
+
+\input{modeltex-base-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-base-complex.tex}}\par
+\input{modeltex-base-layout.tex}
+\input{modeltex-base-renderer.tex}
+\input{modeltex-basic-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-basic-complex.tex}}\par
+\begin{modeltexview}
+  \ModelTeXViewNode[color=red!20]{box}{a}{First view}
+\end{modeltexview}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Second view}
+\end{modeltexview}
+\begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
+\typeout{MODELTeX TEST isolated view passed}
+\end{document}
+

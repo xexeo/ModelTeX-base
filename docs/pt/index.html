@@ -20,7 +20,7 @@
       </a>
       <nav class="nav-links">
         <a href="#overview">Visão Geral</a>
-        <a href="#languages">Linguagens</a>
+        <a href="#languages">Exemplos</a>
         <a href="#install">Instalação</a>
         <a href="#modeltex-family-prefooter">Família</a>
         <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
@@ -39,37 +39,29 @@
         <div class="hero-logo-wrap">
           <img class="hero-logo" src="../logo.png" alt="modeltex-base logo">
         </div>
-        <div class="badges">
-          <span class="badge stable">Núcleo Compartilhado</span>
-          <span class="badge neutral">LaTeX / TikZ</span>
-          <span class="badge neutral">LPPL 1.3c</span>
-        </div>
-        <h1>O núcleo comum dos pacotes de diagramas ModelTeX</h1>
-        <p class="lead">Não carrega nenhum pacote de diagrama por conta própria. Concentra apenas o que toda a família ModelTeX compartilha: inclusão de figuras, nós e ligações base, roteamento e chaves universais de rótulo.</p>
+        <h1>Desenhe diagramas declarando sua estrutura</h1>
+        <p class="lead">Crie um diagrama editável com nós, ligações, portas e grupos nomeados. O ModelTeX resolve as referências antes de o TikZ desenhar a vista.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-base" rel="noopener" target="_blank">Código no GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">Catálogo ModelTeX ↗</a>
+          <a class="btn btn-primary" href="#languages">Veja diagramas compilados</a>
+          <a class="btn btn-secondary" href="../manual.pdf">Leia o manual (PDF)</a>
         </div>
       </div>
     </section>
 
     <section class="alt" id="overview">
       <div class="wrap">
-        <h2 class="sec-title">O que é</h2>
-        <p class="sec-sub">Projetado para ser leve, previsível e compatível tanto com pdfLaTeX quanto com LuaLaTeX.</p>
+        <h2 class="sec-title">O que o núcleo oferece</h2>
+        <p class="sec-sub">O mesmo código LaTeX funciona em pdfLaTeX e LuaLaTeX. Use a vista declarada para estruturas compartilhadas ou os comandos TikZ existentes para desenho direto.</p>
         <div class="cards-3">
           <article class="card">
-            <span class="pill-tag">Figuras</span>
             <h3>Inclusão inteligente</h3>
             <p><code>\diagramspath</code>, <code>\diagram[largura]{nome}</code> e <code>\diagramfit</code> reduzem figuras para caber na largura do texto sem nunca ampliá-las.</p>
           </article>
           <article class="card">
-            <span class="pill-tag">Roteamento</span>
             <h3>Reto, curvo e ortogonal</h3>
             <p><code>\modeltexNode</code> e <code>\modeltexLink</code> suportam rotas <code>straight</code>, <code>curved</code>, <code>hv</code> e <code>vh</code>.</p>
           </article>
           <article class="card">
-            <span class="pill-tag">Rótulos</span>
             <h3>Chaves unificadas</h3>
             <p><code>label pos</code>, <code>label at</code>, <code>label align</code> e <code>label rotate</code> — instaláveis em qualquer família com <code>\modeltexLabelInstall</code>.</p>
           </article>
@@ -79,35 +71,45 @@
 
     <section id="languages">
       <div class="wrap">
-        <h2 class="sec-title">Exemplo: nós, ligações e posição de rótulos</h2>
-        <p class="sec-sub">Todo rótulo de seta é desenhado sem caixa de fundo e pode ser posicionado em qualquer ponto do caminho.</p>
-        <pre><code>\usepackage{modeltex-base}
-
-\begin{tikzpicture}
-  \modeltexNode{a}{Alpha}
-  \modeltexNode[right=3cm of a]{b}{Beta}
-  \modeltexLink[label pos=n]{a}{b}{straight}
-  \modeltexLink[route=curved,label pos=s]{a}{b}{curved}
-\end{tikzpicture}</code></pre>
-        <div class="fig"><img src="../example.png" alt="Exemplo renderizado pelo modeltex-base"></div>
-        <table>
-          <thead><tr><th>Chave</th><th>Efeito</th></tr></thead>
-          <tbody>
-          <tr><td><code>label pos</code></td><td>n, s, e, w, ne, nw, se, sw — lado relativo à seta</td></tr>
-          <tr><td><code>label at</code></td><td>0 a 1 — posição fracionária ao longo da seta</td></tr>
-          <tr><td><code>label align</code></td><td>center, left, right, up, down — alinhamento da âncora do texto</td></tr>
-          <tr><td><code>label rotate</code></td><td>Rotaciona o rótulo para acompanhar a inclinação da seta</td></tr>
-          </tbody>
-        </table>
+        <h2 class="sec-title">Da declaração ao desenho</h2>
+        <article class="gallery-card">
+          <div>
+            <h3>Dois nós e uma ligação</h3>
+            <p>A seta aparece primeiro no código. Ao fechar a vista, o pacote resolve os nomes e desenha a ligação entre as âncoras leste e oeste.</p>
+            <pre><code>\begin{modeltexview}
+  \ModelTeXViewEdge{arrow}{send}{request.e}{review.w}{submit}
+  \ModelTeXViewNode[at={(0,0)}]{box}{request}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{box}{review}{Review}
+\end{modeltexview}</code></pre>
+            <p><a href="../gallery/minimal.tex">Baixe o exemplo LaTeX completo</a></p>
+          </div>
+          <figure class="fig">
+            <img src="../gallery/minimal.png" width="377" height="83" alt="Request aponta para Review, com uma seta rotulada submit">
+          </figure>
+        </article>
+        <article class="gallery-card gallery-wide">
+          <h3>Fluxo de resolução de casos</h3>
+          <p>O serviço contém grupos de triagem, análise e resultado. Portas nomeadas controlam os pontos de conexão. Ligações retas, ortogonais e curvas mostram caminhos alternativos.</p>
+          <figure class="fig">
+            <img src="../gallery/complex.png" width="1058" height="376" alt="Resolução de casos com triagem, fila, análise, resolução, notificação e arquivamento, além de esclarecimento e escalonamento">
+          </figure>
+          <p><a href="../gallery/complex.tex">Baixe o exemplo LaTeX completo</a></p>
+        </article>
       </div>
     </section>
 
     <section class="alt" id="install">
       <div class="wrap">
-        <h2 class="sec-title">Instalação e código-fonte</h2>
-        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>modeltex-base.dtx</code>. Execute <code>latex modeltex-base.ins</code> para gerar <code>modeltex-base.sty</code> e <code>lualatex modeltex-base.dtx</code> para compilar o manual. Funciona em pdfLaTeX e LuaLaTeX. Licença: LPPL 1.3c.</p>
-        <pre><code>latex modeltex-base.ins
-lualatex modeltex-base.dtx</code></pre>
+        <h2 class="sec-title">Instalação e extensão</h2>
+        <p>Gere os pacotes a partir do código literário. Carregue modeltex-base para a API completa ou modeltex-basic para comandos curtos de autoria. Ambos usam o mesmo renderizador.</p>
+        <pre><code>pdflatex modeltex-base.ins
+pdflatex modeltex-base-tests.tex
+lualatex modeltex-base-tests.tex</code></pre>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="../manual.pdf">Manual com código e figuras</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-base/tree/omgdd">Código e testes no GitHub</a>
+          <a class="btn btn-secondary" href="https://www.omg.org/spec/DD/1.1/">OMG Diagram Definition 1.1</a>
+        </div>
       </div>
     </section>
 

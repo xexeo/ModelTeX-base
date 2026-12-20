@@ -4,26 +4,45 @@
 
 Common core of the ModelTeX family of LaTeX diagram packages ([modeltex-bpmn](https://github.com/xexeo/ModelTeX-bpmn), [modeltex-uml](https://github.com/xexeo/ModelTeX-uml), [modeltex-er](https://github.com/xexeo/ModelTeX-er), modeltex-dfd, modeltex-idef, modeltex-pertcpm, modeltex-aris, modeltex-organogram, modeltex-archimate).
 
-`modeltex-base` **does not load any diagram package**. It holds only what many of them do the same way, factored out once:
+The core supports declared diagram views alongside the existing immediate TikZ helpers. The general-purpose authoring package `modeltex-basic` is generated from the same literate source.
 
-- **Figures**: the folder of figure sources (`\diagramspath`, `\setdiagramspath`), `\diagram[width]{name}` and `\diagramfit[width]{material}`, which shrink a figure to the text width and never enlarge it.
-- **Nodes and links**: `\modeltexNode` (a box with its name in the middle) and `\modeltexLink` (an arrow with optional text), with the routes `straight` (default of most packages), `curved` (the DFD default) and orthogonal (`hv`, `vh`). A package chooses its default with `\modeltexDefaultRoute`.
-- **Text of an arrow**: the keys `label pos` (n, s, e, w, ne, nw, se, sw), `label at` (0 to 1 along the arrow), `label align` (center, left, right, up, down) and `label rotate`, installed in any key family with `\modeltexLabelInstall`. The text never has a background.
+| Shared component | Responsibility |
+| --- | --- |
+| Figure helpers | `\setdiagramspath`, `\diagram`, and `\diagramfit` include and fit diagram material. |
+| View collector | Registers local IDs, queues drawing callbacks, and validates references and group membership before drawing. |
+| View geometry | Resolves named ports, fits nested groups, and runs a layout callback before rendering. |
+| Renderer types | Map typed nodes and edges to TikZ callbacks. The core provides `box` and `arrow`. |
+| Drawing primitives | `\modeltexMake`, `\modeltexNode`, and `\modeltexLink` provide node styling, anchors, four routing modes, and shared labels. |
 
-Each package of the family has an easy language and a TikZ language; the TikZ-level parts that are common live here.
+The notation packages own their domain rules and visual conventions. See the [user and implementation manual](docs/manual.pdf), the [compiled gallery](docs/gallery), and the [official OMG Diagram Definition references](refs/OMG-DD-1.1.md).
 
 ## Usage
 
 ```latex
-\usepackage{modeltex-base}
-\usepackage[colors]{modeltex-bpmn}     % any family package is loaded by you, separately
+\usepackage{modeltex-basic}
 
-\diagram[0.8\linewidth]{bpmn-credito}   % inputs Diagramas/bpmn-credito.tex
+\begin{basicdiagram}
+  \BasicNode{request}{Request}
+  \BasicNode[at={(4,0)}]{review}{Review}
+  \BasicEdge{submit}{request.e}{review.w}{submit}
+\end{basicdiagram}
 ```
 
-## Source
+Load `modeltex-base` directly to use the typed view commands or the immediate TikZ helpers. The [minimal and complex LaTeX examples](docs/gallery) both use the core package by itself.
 
-Everything comes from `modeltex-base.dtx` (literate program); `modeltex-base.ins` is written by hand. `latex modeltex-base.ins` generates `modeltex-base.sty`; `lualatex modeltex-base.dtx` typesets the manual. Works with pdfLaTeX and LuaLaTeX.
+## Build and verify
+
+`modeltex-base.dtx` is the source of both runtime packages, the typeset manual, the examples, and the standalone test suite. `modeltex-base.ins` extracts the runtime and test files through separate DocStrip guards.
+
+```shell
+pdflatex -halt-on-error modeltex-base.ins
+pdflatex -halt-on-error modeltex-base-tests.tex
+lualatex -halt-on-error modeltex-base-tests.tex
+pdflatex -halt-on-error modeltex-base.dtx
+pdflatex -halt-on-error modeltex-base.dtx
+```
+
+The manual also compiles with LuaLaTeX. Its verification chapter explains the expected negative cases and their diagnostics.
 
 ## Roadmap to 1.0
 
@@ -39,7 +58,9 @@ Version plan for this package (each step is a tagged release; the version number
 
 ## Declaration of AI use
 
-AI model: Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code. Date: 2026-12-19.
+Original implementation: Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code. Date: 2026-12-19.
+Declared-view architecture, implementation, tests and documentation: Codex (GPT-6), 2026-12-20.
+
 Human author responsible: Geraldo Xexéo. Review by the human author: pending.
 
 License: LPPL 1.3c or later. Author: Geraldo Xexéo (PESC/COPPE/UFRJ).

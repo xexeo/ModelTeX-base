@@ -1,0 +1,18 @@
+\begin{basicdiagram}
+  \BasicEdge{issue}{client.out}{queue.w}{submit}
+  \BasicPort{client}{out}{east}
+  \BasicNode[color=orange!12]{client}{Client}
+  \BasicNode[at={(3,0)},color=blue!9]{queue}{Queue}
+  \BasicNode[at={(6,0)},color=blue!9]{worker}{Worker}
+  \BasicNode[at={(8.8,0)},color=green!11]{archive}{Archive}
+  \BasicNode[at={(6,-2)},color=orange!12]{retry}{Retry}
+  \BasicGroup{processing}{queue,worker,retry}{Processing}
+  \BasicGroup[inner sep=10pt]{service}{processing,archive}{Service}
+  \BasicEdge{dispatch}{queue.e}{worker.w}{dispatch}
+  \BasicEdge{save}{worker.e}{archive.w}{save}
+  \BasicEdge[label pos=e]{failed}{worker.s}{retry.n}{failed}
+  \BasicEdge[route=hv,label pos=s]{again}{retry.w}{queue.s}{requeue}
+  \ModelTeXViewAnnotation{\node[below=4pt of service,font=\scriptsize]
+    {Submission and retry flow};}
+\end{basicdiagram}
+

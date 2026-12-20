@@ -20,7 +20,7 @@
       </a>
       <nav class="nav-links">
         <a href="#overview">Overview</a>
-        <a href="#languages">Languages</a>
+        <a href="#languages">Examples</a>
         <a href="#install">Install</a>
         <a href="#modeltex-family-prefooter">Family</a>
         <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
@@ -39,37 +39,29 @@
         <div class="hero-logo-wrap">
           <img class="hero-logo" src="logo.png" alt="modeltex-base logo">
         </div>
-        <div class="badges">
-          <span class="badge stable">Core Library</span>
-          <span class="badge neutral">LaTeX / TikZ</span>
-          <span class="badge neutral">LPPL 1.3c</span>
-        </div>
-        <h1>The common core of the ModelTeX diagram packages</h1>
-        <p class="lead">Loads no diagram package of its own. Factors out what every ModelTeX package shares: figure inclusion, base nodes and links, routing styles and universal arrow-label positioning.</p>
+        <h1>Draw diagrams by declaring their structure</h1>
+        <p class="lead">Create an editable diagram from named nodes, edges, ports, and groups. ModelTeX resolves the references before TikZ draws the view.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-base" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
+          <a class="btn btn-primary" href="#languages">See real diagrams</a>
+          <a class="btn btn-secondary" href="manual.pdf">Read the manual (PDF)</a>
         </div>
       </div>
     </section>
 
     <section class="alt" id="overview">
       <div class="wrap">
-        <h2 class="sec-title">What it is</h2>
-        <p class="sec-sub">Designed to be lightweight, predictable and compatible with both pdfLaTeX and LuaLaTeX.</p>
+        <h2 class="sec-title">What the core provides</h2>
+        <p class="sec-sub">The same LaTeX code works with pdfLaTeX and LuaLaTeX. Use the declared view for shared structure, or use the existing TikZ helpers for direct drawing.</p>
         <div class="cards-3">
           <article class="card">
-            <span class="pill-tag">Figures</span>
             <h3>Smart figure inclusion</h3>
             <p><code>\diagramspath</code>, <code>\diagram[width]{name}</code> and <code>\diagramfit</code> shrink diagrams to fit text width without ever enlarging them.</p>
           </article>
           <article class="card">
-            <span class="pill-tag">Routing</span>
             <h3>Straight, curved & orthogonal</h3>
             <p>Base <code>\modeltexNode</code> and <code>\modeltexLink</code> support <code>straight</code>, <code>curved</code>, <code>hv</code> and <code>vh</code> routes.</p>
           </article>
           <article class="card">
-            <span class="pill-tag">Arrow Labels</span>
             <h3>Unified label keys</h3>
             <p><code>label pos</code>, <code>label at</code>, <code>label align</code> and <code>label rotate</code> — installed in any key family via <code>\modeltexLabelInstall</code>.</p>
           </article>
@@ -79,35 +71,45 @@
 
     <section id="languages">
       <div class="wrap">
-        <h2 class="sec-title">Example: nodes, links and label positions</h2>
-        <p class="sec-sub">Every arrow label renders cleanly without a background box and can be positioned anywhere along the path.</p>
-        <pre><code>\usepackage{modeltex-base}
-
-\begin{tikzpicture}
-  \modeltexNode{a}{Alpha}
-  \modeltexNode[right=3cm of a]{b}{Beta}
-  \modeltexLink[label pos=n]{a}{b}{straight}
-  \modeltexLink[route=curved,label pos=s]{a}{b}{curved}
-\end{tikzpicture}</code></pre>
-        <div class="fig"><img src="example.png" alt="Rendered example from modeltex-base"></div>
-        <table>
-          <thead><tr><th>Key</th><th>Effect</th></tr></thead>
-          <tbody>
-          <tr><td><code>label pos</code></td><td>n, s, e, w, ne, nw, se, sw — compass side relative to the arrow</td></tr>
-          <tr><td><code>label at</code></td><td>0 to 1 — fractional position along the arrow path</td></tr>
-          <tr><td><code>label align</code></td><td>center, left, right, up, down — text anchor alignment</td></tr>
-          <tr><td><code>label rotate</code></td><td>Rotates the label to follow the slope of the arrow</td></tr>
-          </tbody>
-        </table>
+        <h2 class="sec-title">From declaration to drawing</h2>
+        <article class="gallery-card">
+          <div>
+            <h3>Two nodes and one connection</h3>
+            <p>The arrow appears first in the source. The view resolves the names when it closes and draws the arrow between the east and west anchors.</p>
+            <pre><code>\begin{modeltexview}
+  \ModelTeXViewEdge{arrow}{send}{request.e}{review.w}{submit}
+  \ModelTeXViewNode[at={(0,0)}]{box}{request}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{box}{review}{Review}
+\end{modeltexview}</code></pre>
+            <p><a href="gallery/minimal.tex">Download the complete LaTeX example</a></p>
+          </div>
+          <figure class="fig">
+            <img src="gallery/minimal.png" width="377" height="83" alt="Request points to Review, with an arrow labelled submit">
+          </figure>
+        </article>
+        <article class="gallery-card gallery-wide">
+          <h3>Case resolution workflow</h3>
+          <p>The service contains triage, case work, and outcome groups. Named ports control attachment points. Straight, orthogonal, and curved connectors show alternate paths.</p>
+          <figure class="fig">
+            <img src="gallery/complex.png" width="1058" height="376" alt="Case resolution through intake, queue, review, resolution, notification and archival, with clarification and escalation branches">
+          </figure>
+          <p><a href="gallery/complex.tex">Download the complete LaTeX example</a></p>
+        </article>
       </div>
     </section>
 
     <section class="alt" id="install">
       <div class="wrap">
-        <h2 class="sec-title">Install & source</h2>
-        <p class="sec-sub">Everything comes from one literate source, <code>modeltex-base.dtx</code>. Run <code>latex modeltex-base.ins</code> to generate <code>modeltex-base.sty</code>, and <code>lualatex modeltex-base.dtx</code> to typeset the manual. Works with pdfLaTeX and LuaLaTeX. License: LPPL 1.3c.</p>
-        <pre><code>latex modeltex-base.ins
-lualatex modeltex-base.dtx</code></pre>
+        <h2 class="sec-title">Install and extend</h2>
+        <p>Extract the packages from the literate source. Load modeltex-base for the full view API or modeltex-basic for short authoring commands. Both use the same renderer.</p>
+        <pre><code>pdflatex modeltex-base.ins
+pdflatex modeltex-base-tests.tex
+lualatex modeltex-base-tests.tex</code></pre>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="manual.pdf">Manual with source and drawings</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-base/tree/omgdd">Source and tests on GitHub</a>
+          <a class="btn btn-secondary" href="https://www.omg.org/spec/DD/1.1/">OMG Diagram Definition 1.1</a>
+        </div>
       </div>
     </section>
 

@@ -1,0 +1,14 @@
+\begingroup
+\newcommand\ReviewActionRenderer[3]{%
+  \modeltexMake{modeltex node,rounded corners,fill=blue!8}{#1}{#2}{#3}}
+\newcommand\ReviewHandoffRenderer[4]{%
+  \modeltexLink[style={dashed},#1]{#2}{#3}{#4}}
+\ModelTeXDeclareNodeType{review/action}{\ReviewActionRenderer}
+\ModelTeXDeclareEdgeType{review/handoff}{\ReviewHandoffRenderer}
+\begin{modeltexview}
+  \ModelTeXViewNode[at={(0,0)}]{review/action}{draft}{Draft}
+  \ModelTeXViewNode[at={(4,0)}]{review/action}{check}{Check}
+  \ModelTeXViewEdge{review/handoff}{send}{draft.e}{check.w}{handoff}
+\end{modeltexview}
+\endgroup
+

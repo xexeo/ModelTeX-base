@@ -1,0 +1,16 @@
+\begingroup
+\newcount\ModelTeXExampleColumn
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXExampleColumn=0
+    \ModelTeXMapViewNodes{%
+      \advance\ModelTeXExampleColumn by 1
+      \edef\PlaceExampleNode{\noexpand\ModelTeXPlaceViewNode
+        {\ModelTeXViewNodeID}{(3*\the\ModelTeXExampleColumn,0)}}%
+      \PlaceExampleNode}}
+  \ModelTeXViewNode{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(6,-1)}]{box}{sink}{Sink}
+  \ModelTeXViewEdge[route=hv]{arrow}{send}{queue.e}{sink.n}{}
+\end{modeltexview}
+\endgroup
+
