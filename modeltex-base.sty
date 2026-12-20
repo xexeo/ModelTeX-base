@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.2 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.3 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -251,6 +251,8 @@
   }
 \NewDocumentCommand \ModelTeXDeclareStyle {m +m}
   {\__modeltex_register:Nnn \l__modeltex_styles_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXSetStyle {m +m}
+  {\prop_put:Nnn \l__modeltex_styles_prop {#1} {#2}}
 \NewDocumentCommand \ModelTeXDeclareMarker {m +m}
   {\__modeltex_register:Nnn \l__modeltex_markers_prop {#1} {#2}}
 \NewDocumentCommand \ModelTeXDeclareDiagramKind {m +m}
@@ -602,43 +604,68 @@
 \ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
 \ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
 
-\cs_new_protected:Npn \__modeltex_draw_connector:nnnnn #1#2#3#4#5
+\cs_new_protected:Npn \__modeltex_make_typed:nnnnn #1#2#3#4#5
+  {
+    \prop_get:NnNTF \l__modeltex_styles_prop {#1} \l_tmpa_tl
+      {
+        \use:e
+          {
+            \exp_not:N \modeltexMake
+              {\exp_not:n {#2},\exp_not:V \l_tmpa_tl}
+              {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+          }
+      }
+      {\modeltexMake{#2}{#3}{#4}{#5}}
+  }
+\cs_new_protected:Npn \__modeltex_draw_connector:nnnnnn #1#2#3#4#5#6
   {
     \group_begin:
       \modeltexLabelReset
-      \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#3}
-      \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#4}
-      \use:e
+      \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#4}
+      \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#5}
+      \prop_get:NnNTF \l__modeltex_styles_prop {#1} \l_tmpa_tl
         {
-          \exp_not:N \modeltexLink[route=straight,\exp_not:n {#1},\exp_not:n {#2}]
-            {\exp_not:V \l__modeltex_source_tl}
-            {\exp_not:V \l__modeltex_target_tl}
-            {\exp_not:n {#5}}
+          \use:e
+            {
+              \exp_not:N \modeltexLink[route=straight,\exp_not:n {#2},\exp_not:V \l_tmpa_tl,\exp_not:n {#3}]
+                {\exp_not:V \l__modeltex_source_tl}
+                {\exp_not:V \l__modeltex_target_tl}
+                {\exp_not:n {#6}}
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \modeltexLink[route=straight,\exp_not:n {#2},\exp_not:n {#3}]
+                {\exp_not:V \l__modeltex_source_tl}
+                {\exp_not:V \l__modeltex_target_tl}
+                {\exp_not:n {#6}}
+            }
         }
     \group_end:
   }
 \NewDocumentCommand \ModelTeXDefineShapeCommand {m m +m}
   {
     \cs_set_protected:cpn {__modeltex_shape_ren_#2:nnn} ##1##2##3
-      {\modeltexMake{#3}{##1}{##2}{##3}}
+      {\__modeltex_make_typed:nnnnn {#2}{#3}{##1}{##2}{##3}}
     \exp_args:Nnc \ModelTeXDeclareShapeMapping {#2} {__modeltex_shape_ren_#2:nnn}
     \DeclareDocumentCommand #1 {O{} m +m}
       {
         \ModelTeXIfCollectingTF
           {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
-          {\modeltexMake{#3}{##1}{##2}{##3}}
+          {\__modeltex_make_typed:nnnnn {#2}{#3}{##1}{##2}{##3}}
       }
   }
 \NewDocumentCommand \ModelTeXDefineConnectorCommand {m m +m}
   {
     \cs_set_protected:cpn {__modeltex_edge_ren_#2:nnnn} ##1##2##3##4
-      {\__modeltex_draw_connector:nnnnn {#3}{##1}{##2}{##3}{##4}}
+      {\__modeltex_draw_connector:nnnnnn {#2}{#3}{##1}{##2}{##3}{##4}}
     \exp_args:Nnc \ModelTeXDeclareEdgeMapping {#2} {__modeltex_edge_ren_#2:nnnn}
     \DeclareDocumentCommand #1 {O{} m m +m}
       {
         \ModelTeXIfCollectingTF
           {\ModelTeXStageConnection{##2,##3}{#1[##1]{##2}{##3}{##4}}}
-          {\__modeltex_draw_connector:nnnnn {#3}{##1}{##2}{##3}{##4}}
+          {\__modeltex_draw_connector:nnnnnn {#2}{#3}{##1}{##2}{##3}{##4}}
       }
   }
 \ExplSyntaxOff

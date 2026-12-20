@@ -202,4 +202,17 @@
 \end{tikzpicture}
 \endgroup
 \typeout{MODELTeX TEST factories passed}
+
+\begingroup
+\ModelTeXDefineShapeCommand\RestyleBox{restyle/box}{modeltex node,fill=blue!10}
+\ModelTeXDefineConnectorCommand\RestyleLink{restyle/link}{draw=blue}
+\ModelTeXSetStyle{restyle/box}{fill=orange!15,draw=orange!70!black}
+\ModelTeXSetStyle{restyle/link}{draw=red,thick}
+\begin{modeltexview}
+  \RestyleBox[at={(0,0)}]{r1}{Restyled}
+  \RestyleBox[at={(4,0)},color=green!15]{r2}{Local Override}
+  \RestyleLink{r1.e}{r2.w}{red link}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST restyle passed}
 \end{document}
