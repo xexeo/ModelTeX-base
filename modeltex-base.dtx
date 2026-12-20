@@ -383,6 +383,18 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %   \item[] \DescribeMacro{\ModelTeXDeclareEdgeMapping}\cs{ModelTeXDeclareEdgeMapping} (alias \DescribeMacro{\ModelTeXDeclareEdgeType}\cs{ModelTeXDeclareEdgeType})\par
 %     Registers a 4-argument edge renderer \texttt{\meta{cb}\{keys\}\{src\}\{tgt\}\{label\}}
 %     in the current \TeX{} scope.
+%   \item[] \DescribeMacro{\ModelTeXDefineShapeCommand}\cs{ModelTeXDefineShapeCommand}\marg{cs}\marg{type}\marg{tikz style}\par
+%     One-line notation factory: registers DI$\to$DG shape mapping \meta{type} delegating to
+%     \cs{modeltexMake}\marg{tikz style} and defines \texttt{\meta{cs}[keys]\{id\}\{content\}}
+%     working automatically in both declared views and immediate \texttt{tikzpicture} mode.
+%   \item[] \DescribeMacro{\ModelTeXDefineConnectorCommand}\cs{ModelTeXDefineConnectorCommand}\marg{cs}\marg{type}\marg{default link keys}\par
+%     One-line connector factory: registers DI$\to$DG edge mapping \meta{type} and defines
+%     \texttt{\meta{cs}[keys]\{from\}\{to\}\{label\}} with automatic deferred endpoint
+%     validation (\cs{ModelTeXStageConnection}), semantic port resolution, fresh label state,
+%     and immediate \texttt{tikzpicture} fallback.
+%   \item[] \DescribeMacro{\ModelTeXResolveEndpoint}\cs{ModelTeXResolveEndpoint}\marg{cs}\marg{endpoint}\par
+%     Public port-alias resolver: stores the resolved \texttt{owner.anchor} (or unchanged
+%     \meta{endpoint}) in macro \meta{cs}.
 %   \item[] \DescribeMacro{\ModelTeXStageNode}\cs{ModelTeXStageNode}, \DescribeMacro{\ModelTeXStageEdge}\cs{ModelTeXStageEdge}, \DescribeMacro{\ModelTeXStageConnection}\cs{ModelTeXStageConnection}, \DescribeMacro{\ModelTeXIfCollectingTF}\cs{ModelTeXIfCollectingTF}\par
 %     Low-level staging hooks enabling legacy notation commands to defer drawing inside
 %     \texttt{modeltexcollect} while remaining callable in immediate TikZ contexts.
@@ -465,6 +477,11 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %     \emph{Setup:} Sets \cs{modeltexDefaultRoute}\texttt{\{curved\}} and \texttt{label pos=s}.
 %     \emph{Expected:} Built-in \texttt{arrow} uses \texttt{straight} and fresh labels while
 %     preserving outer legacy state.
+%   \item \textbf{Public Notation Factories (\cs{ModelTeXDefineShapeCommand}, \cs{ModelTeXDefineConnectorCommand}, \cs{ModelTeXResolveEndpoint}):}
+%     \emph{Setup:} Defines a custom shape macro and connector macro inside a scoped group
+%     using the one-line factories. \emph{Execution:} Uses them with a forward-referenced
+%     semantic port inside \texttt{modeltexview} and also immediately inside a plain
+%     \texttt{tikzpicture}. \emph{Expected:} Both deferred and immediate modes succeed cleanly.
 % \end{enumerate}
 %
 % \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-tests.tex}
@@ -820,6 +837,26 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
 \endgroup
 \typeout{MODELTeX TEST default isolation passed}
+
+% 10. Public notation factories (shape + connector + endpoint resolution).
+\begingroup
+\ModelTeXDeclareMarker{fact/tip}{Triangle[open,fill=white]}
+\ModelTeXDefineShapeCommand\FactStep{fact/step}{modeltex node,rounded corners,fill=cyan!8}
+\ModelTeXDefineConnectorCommand\FactLink{fact/link}{dashed,end marker=fact/tip}
+\begin{modeltexview}
+  \FactLink[label pos=n]{f1.out}{f2.in}{via factory}
+  \ModelTeXViewPort{f1}{out}{east}
+  \ModelTeXViewPort{f2}{in}{west}
+  \FactStep[at={(0,0)}]{f1}{Alpha}
+  \FactStep[at={(4,0)}]{f2}{Beta}
+\end{modeltexview}
+\begin{tikzpicture}
+  \FactStep[at={(0,0)}]{i1}{Imm 1}
+  \FactStep[at={(3.5,0)}]{i2}{Imm 2}
+  \FactLink{i1.e}{i2.w}{imm}
+\end{tikzpicture}
+\endgroup
+\typeout{MODELTeX TEST factories passed}
 \end{document}
 %</test>
 % \fi
@@ -835,7 +872,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.0 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.1 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -1486,6 +1523,8 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
     \prop_get:NnNTF \l__modeltex_view_ports_prop {#2} #1
       {} {\tl_set:Nn #1 {#2}}
   }
+\NewDocumentCommand \ModelTeXResolveEndpoint {m m}
+  {\__modeltex_view_endpoint:Nn #1 {#2}}
 \NewDocumentCommand \ModelTeXViewEdge {O{} m m m m +m}
   {
     \prop_if_in:NnTF \l__modeltex_edge_types_prop {#2}
@@ -1518,6 +1557,47 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   }
 \ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
 \ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
+
+% One-line public notation factories (DI->DG mapping + dual-mode command)
+\cs_new_protected:Npn \__modeltex_draw_connector:nnnnn #1#2#3#4#5
+  {
+    \group_begin:
+      \modeltexLabelReset
+      \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#3}
+      \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#4}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[route=straight,\exp_not:n {#1},\exp_not:n {#2}]
+            {\exp_not:V \l__modeltex_source_tl}
+            {\exp_not:V \l__modeltex_target_tl}
+            {\exp_not:n {#5}}
+        }
+    \group_end:
+  }
+\NewDocumentCommand \ModelTeXDefineShapeCommand {m m +m}
+  {
+    \cs_set_protected:cpn {__modeltex_shape_ren_#2:nnn} ##1##2##3
+      {\modeltexMake{#3}{##1}{##2}{##3}}
+    \exp_args:Nnc \ModelTeXDeclareShapeMapping {#2} {__modeltex_shape_ren_#2:nnn}
+    \DeclareDocumentCommand #1 {O{} m +m}
+      {
+        \ModelTeXIfCollectingTF
+          {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+          {\modeltexMake{#3}{##1}{##2}{##3}}
+      }
+  }
+\NewDocumentCommand \ModelTeXDefineConnectorCommand {m m +m}
+  {
+    \cs_set_protected:cpn {__modeltex_edge_ren_#2:nnnn} ##1##2##3##4
+      {\__modeltex_draw_connector:nnnnn {#3}{##1}{##2}{##3}{##4}}
+    \exp_args:Nnc \ModelTeXDeclareEdgeMapping {#2} {__modeltex_edge_ren_#2:nnnn}
+    \DeclareDocumentCommand #1 {O{} m m +m}
+      {
+        \ModelTeXIfCollectingTF
+          {\ModelTeXStageConnection{##2,##3}{#1[##1]{##2}{##3}{##4}}}
+          {\__modeltex_draw_connector:nnnnn {#3}{##1}{##2}{##3}{##4}}
+      }
+  }
 \ExplSyntaxOff
 %    \end{modeltexmanualcode}
 % \iffalse

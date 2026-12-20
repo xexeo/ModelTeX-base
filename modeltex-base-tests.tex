@@ -183,4 +183,23 @@
 \modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
 \endgroup
 \typeout{MODELTeX TEST default isolation passed}
+
+\begingroup
+\ModelTeXDeclareMarker{fact/tip}{Triangle[open,fill=white]}
+\ModelTeXDefineShapeCommand\FactStep{fact/step}{modeltex node,rounded corners,fill=cyan!8}
+\ModelTeXDefineConnectorCommand\FactLink{fact/link}{dashed,end marker=fact/tip}
+\begin{modeltexview}
+  \FactLink[label pos=n]{f1.out}{f2.in}{via factory}
+  \ModelTeXViewPort{f1}{out}{east}
+  \ModelTeXViewPort{f2}{in}{west}
+  \FactStep[at={(0,0)}]{f1}{Alpha}
+  \FactStep[at={(4,0)}]{f2}{Beta}
+\end{modeltexview}
+\begin{tikzpicture}
+  \FactStep[at={(0,0)}]{i1}{Imm 1}
+  \FactStep[at={(3.5,0)}]{i2}{Imm 2}
+  \FactLink{i1.e}{i2.w}{imm}
+\end{tikzpicture}
+\endgroup
+\typeout{MODELTeX TEST factories passed}
 \end{document}
