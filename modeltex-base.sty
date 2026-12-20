@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.3 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.4 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -217,6 +217,7 @@
 \bool_new:N \l__modeltex_collecting_bool
 \bool_new:N \l__modeltex_layout_running_bool
 \bool_new:N \l__modeltex_view_valid_bool
+\bool_new:N \l__modeltex_monochrome_bool
 \msg_new:nnn {modeltex} {outside-view}
   {Declare~diagram~elements~inside~a~ModelTeX~view.}
 \msg_new:nnn {modeltex} {invalid-id}
@@ -339,12 +340,16 @@
   {\begin{tikzpicture}[#1]\begin{modeltexcollect}}
   {\end{modeltexcollect}\end{tikzpicture}}
 \newcommand*\ModelTeXDiagramName{}
+\NewDocumentCommand \ModelTeXMonochrome {}
+  {\bool_set_true:N \l__modeltex_monochrome_bool}
 \pgfqkeys{/modeltex/diagram}{%
   kind/.code={\tl_set:Nn \l__modeltex_diag_kind_tl {#1}},
   name/.code={\tl_set:Nn \l__modeltex_diag_name_tl {#1}},
+  monochrome/.code={\bool_set_true:N \l__modeltex_monochrome_bool},
   .unknown/.code={\modeltex@appendopt\l__modeltex_diag_tikz_tl{#1}}}
 \NewDocumentEnvironment{modeltexdiagram}{O{}}
   {
+    \bool_set_false:N \l__modeltex_monochrome_bool
     \tl_clear:N \l__modeltex_diag_kind_tl
     \tl_clear:N \l__modeltex_diag_name_tl
     \tl_clear:N \l__modeltex_diag_tikz_tl
@@ -606,16 +611,17 @@
 
 \cs_new_protected:Npn \__modeltex_make_typed:nnnnn #1#2#3#4#5
   {
-    \prop_get:NnNTF \l__modeltex_styles_prop {#1} \l_tmpa_tl
+    \tl_set:Nn \l_tmpb_tl {#2}
+    \prop_get:NnNT \l__modeltex_styles_prop {#1} \l_tmpa_tl
+      {\tl_put_right:Nx \l_tmpb_tl {,\exp_not:V \l_tmpa_tl}}
+    \bool_if:NT \l__modeltex_monochrome_bool
+      {\tl_put_right:Nn \l_tmpb_tl {,fill=white,draw=black,text=black}}
+    \use:e
       {
-        \use:e
-          {
-            \exp_not:N \modeltexMake
-              {\exp_not:n {#2},\exp_not:V \l_tmpa_tl}
-              {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
-          }
+        \exp_not:N \modeltexMake
+          {\exp_not:V \l_tmpb_tl}
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
       }
-      {\modeltexMake{#2}{#3}{#4}{#5}}
   }
 \cs_new_protected:Npn \__modeltex_draw_connector:nnnnnn #1#2#3#4#5#6
   {
@@ -623,24 +629,17 @@
       \modeltexLabelReset
       \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#4}
       \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#5}
-      \prop_get:NnNTF \l__modeltex_styles_prop {#1} \l_tmpa_tl
+      \tl_set:Nn \l_tmpb_tl {route=straight,#2}
+      \prop_get:NnNT \l__modeltex_styles_prop {#1} \l_tmpa_tl
+        {\tl_put_right:Nx \l_tmpb_tl {,\exp_not:V \l_tmpa_tl}}
+      \bool_if:NT \l__modeltex_monochrome_bool
+        {\tl_put_right:Nn \l_tmpb_tl {,draw=black,text=black}}
+      \use:e
         {
-          \use:e
-            {
-              \exp_not:N \modeltexLink[route=straight,\exp_not:n {#2},\exp_not:V \l_tmpa_tl,\exp_not:n {#3}]
-                {\exp_not:V \l__modeltex_source_tl}
-                {\exp_not:V \l__modeltex_target_tl}
-                {\exp_not:n {#6}}
-            }
-        }
-        {
-          \use:e
-            {
-              \exp_not:N \modeltexLink[route=straight,\exp_not:n {#2},\exp_not:n {#3}]
-                {\exp_not:V \l__modeltex_source_tl}
-                {\exp_not:V \l__modeltex_target_tl}
-                {\exp_not:n {#6}}
-            }
+          \exp_not:N \modeltexLink[\exp_not:V \l_tmpb_tl,\exp_not:n {#3}]
+            {\exp_not:V \l__modeltex_source_tl}
+            {\exp_not:V \l__modeltex_target_tl}
+            {\exp_not:n {#6}}
         }
     \group_end:
   }
