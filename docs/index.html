@@ -42,9 +42,12 @@
         <h1>Draw diagrams by declaring their structure</h1>
         <p class="lead">Create an editable diagram from named nodes, edges, ports, and groups. ModelTeX resolves the references before TikZ draws the view.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#languages">See real diagrams</a>
-          <a class="btn btn-secondary" href="manual.pdf">Read the manual (PDF)</a>
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-base">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
+
       </div>
     </section>
 
@@ -121,6 +124,19 @@ lualatex modeltex-base-tests.tex</code></pre>
       </div>
     </section>
 
+      <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Give each node an identifier and use anchor suffixes to attach an edge. <a href="manual.pdf">See the manual for all options.</a></p>
+        <pre><code>\usepackage{modeltex-basic}
+
+\begin{basicdiagram}
+  \BasicNode{in}{Input}
+  \BasicNode[at={(4,0)}]{out}{Output}
+  \BasicEdge{send}{in.e}{out.w}{data}
+\end{basicdiagram}</code></pre>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
