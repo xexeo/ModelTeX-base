@@ -7,12 +7,12 @@
 %% modeltex-base.dtx  (with options: `package')
 %% 
 %% modeltex-base -- OMG Diagram Definition 1.1 core for the ModelTeX packages
-%% Copyright (C) 2026 Geraldo Xexéo
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.5 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/22 v0.7.0 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -33,6 +33,7 @@
 \def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
 \def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
 \def\modeltex@pos@se{below right}\def\modeltex@pos@sw{below left}
+\def\modeltex@pos@c{fill=white,inner sep=2pt}% on the line, over a white patch
 \def\modeltex@align@center{anchor=center}\def\modeltex@align@left{anchor=east}
 \def\modeltex@align@right{anchor=west}\def\modeltex@align@up{anchor=south}
 \def\modeltex@align@down{anchor=north}
@@ -43,7 +44,7 @@
   \def\modeltex@lalign{}\def\modeltex@lrot{}}
 \newcommand\modeltex@setpos[1]{%
   \@ifundefined{modeltex@pos@#1}%
-    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw, c)}{}}%
     {\def\modeltex@lposname{#1}%
      \expandafter\let\expandafter\modeltex@lpos\csname modeltex@pos@#1\endcsname}}
 \newcommand\modeltex@setalign[1]{%
@@ -81,13 +82,86 @@
   \fi}
 \def\modeltex@defroute{straight}
 \newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
-\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
+\def\modeltex@detour{6mm}\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
 \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}
-\newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
+\expandafter\def\csname modeltex@alias@ur\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ne\endcsname{vh}
+\expandafter\def\csname modeltex@alias@nw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ul\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ru\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@en\endcsname{hv}
+\expandafter\def\csname modeltex@alias@es\endcsname{hv}
+\expandafter\def\csname modeltex@alias@rd\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@se\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dr\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dl\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@sw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@left-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@wn\endcsname{hv}
+\expandafter\def\csname modeltex@alias@lu\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ld\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ws\endcsname{hv}
+\expandafter\def\csname modeltex@alias@left-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@up-right-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nen\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@uru\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nes\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-right-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@urd\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-left-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ulu\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nwn\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@up-left-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@uld\endcsname{uup}
+\expandafter\def\csname modeltex@alias@nws\endcsname{uup}
+\expandafter\def\csname modeltex@alias@right-up-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@ene\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rur\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rul\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-up-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@enw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@ese\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@right-down-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdr\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdl\endcsname{uright}
+\expandafter\def\csname modeltex@alias@esw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-down-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@dru\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-right-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@sen\endcsname{udown}
+\expandafter\def\csname modeltex@alias@drd\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-right-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ses\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-left-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@dlu\endcsname{udown}
+\expandafter\def\csname modeltex@alias@swn\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-left-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@sws\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@dld\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@lur\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wne\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@left-up-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@lul\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wnw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-up-left\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldr\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wse\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldl\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wsw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-left\endcsname{hvh}
+\newcommand\modeltex@setroute[1]{\@ifundefined{modeltex@alias@#1}{\def\modeltex@route{#1}}{\edef\modeltex@route{\csname modeltex@alias@#1\endcsname}}}
 \pgfqkeys{/modeltex/link}{%
   route/.code={\modeltex@setroute{#1}},
   bend/.store in=\modeltex@bend,
   turn/.store in=\modeltex@turn,
+  detour/.store in=\modeltex@detour,
   waypoints/.store in=\modeltex@lwp,
   shared style/.store in=\modeltex@lshared,
   start marker/.store in=\modeltex@lsm,
@@ -98,12 +172,29 @@
 \modeltexLabelInstall{/modeltex/link}
 \def\modeltex@path{%
   \@ifundefined{modeltex@r@\modeltex@route}%
-    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv)}{}--}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv, uup, udown, uleft, uright)}{}--}%
     {\csname modeltex@r@\modeltex@route\endcsname}}
 \def\modeltex@r@straight{--}
 \def\modeltex@r@curved{to[bend left=\modeltex@bend]}
 \def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+\def\modeltex@ucorner#1#2#3{\path let \p1=(\modeltex@fa), \p2=(\modeltex@fb) in
+  coordinate (modeltex@ua) at (#1) coordinate (modeltex@ub) at (#2);\def\modeltex@lwp{(modeltex@ua),(modeltex@ub)}}
+\expandafter\def\csname modeltex@u@udown\endcsname{\modeltex@ucorner{\x1,{min(\y1,\y2)-\modeltex@detour}}{\x2,{min(\y1,\y2)-\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uup\endcsname{\modeltex@ucorner{\x1,{max(\y1,\y2)+\modeltex@detour}}{\x2,{max(\y1,\y2)+\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uleft\endcsname{\modeltex@ucorner{{min(\x1,\x2)-\modeltex@detour},\y1}{{min(\x1,\x2)-\modeltex@detour},\y2}{}}
+\expandafter\def\csname modeltex@u@uright\endcsname{\modeltex@ucorner{{max(\x1,\x2)+\modeltex@detour},\y1}{{max(\x1,\x2)+\modeltex@detour},\y2}{}}
+\expandafter\let\csname modeltex@u@U.90\expandafter\endcsname\csname modeltex@u@uup\endcsname
+\expandafter\let\csname modeltex@u@U.-90\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.270\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.180\expandafter\endcsname\csname modeltex@u@uleft\endcsname
+\expandafter\let\csname modeltex@u@U.0\expandafter\endcsname\csname modeltex@u@uright\endcsname
+\expandafter\def\csname modeltex@r@L.0\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.180\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.90\endcsname{|-}
+\expandafter\def\csname modeltex@r@L.-90\endcsname{|-}
+\def\modeltex@uroute{\@ifundefined{modeltex@u@\modeltex@route}{}{\csname modeltex@u@\modeltex@route\endcsname}}
 \def\modeltex@rt@hvh{hvh}\def\modeltex@rt@vhv{vhv}
+\def\modeltex@an@right{east}\def\modeltex@an@left{west}\def\modeltex@an@up{north}\def\modeltex@an@down{south}
 \def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
 \def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
 \def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
@@ -111,18 +202,40 @@
   \def\modeltex@tmpb{#3}%
   \ifx\modeltex@tmpb\@empty\edef#1{#2}\else
     \@ifundefined{modeltex@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname modeltex@an@#3\endcsname}}\fi}
-\newcommand\modeltexAnchor[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil}
+\newcount\modeltex@atcount\def\modeltex@atset#1#2{\def\modeltex@atbase{#1}\def\modeltex@atfrac{#2}}
+\begingroup\catcode`\@=12
+\expandafter\gdef\csname modeltex@atchk\endcsname#1@#2@#3\relax{\csname modeltex@atset\endcsname{#1}{#2}}
+\endgroup
+\def\modeltex@atcorner@north{north west}\def\modeltex@atcorner@Nnorth{north east}
+\def\modeltex@atcorner@south{south west}\def\modeltex@atcorner@Nsouth{south east}
+\def\modeltex@atcorner@east{north east}\def\modeltex@atcorner@Neast{south east}
+\def\modeltex@atcorner@west{north west}\def\modeltex@atcorner@Nwest{south west}
+\def\modeltex@atexpr#1.#2.#3\@nil{%
+  \@ifundefined{modeltex@an@#2}{\def\modeltex@atside{#2}}{\edef\modeltex@atside{\csname modeltex@an@#2\endcsname}}%
+  \pgfmathparse{\modeltex@atfrac}\edef\modeltex@atnum{\pgfmathresult}%
+  \global\advance\modeltex@atcount by 1
+  \edef\modeltex@tmpc{modeltex@fc\the\modeltex@atcount}%
+  \edef\modeltex@tmpe{\noexpand\coordinate (\modeltex@tmpc) at ($(#1.\csname modeltex@atcorner@\modeltex@atside\endcsname)!\modeltex@atnum!(#1.\csname modeltex@atcorner@N\modeltex@atside\endcsname)$);}\modeltex@tmpe}
+\newcommand\modeltexAnchor[2]{%
+  \def\modeltex@atfrac{}\edef\modeltex@tmpe{\noexpand\csname modeltex@atchk\endcsname\unexpanded{#2}\string @\string @\noexpand\relax}\modeltex@tmpe
+  \ifx\modeltex@atfrac\@empty
+    \edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil
+  \else
+    \edef\modeltex@tmpd{\modeltex@atbase..}\expandafter\modeltex@atexpr\modeltex@tmpd\@nil
+    \let#1\modeltex@tmpc
+  \fi}
 \def\modeltex@ansplname#1#2.#3\@nil{\edef#1{#2}}
 \newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
 \newcommand\modeltexLink[4][]{%
   \begingroup
-  \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
+  \let\modeltex@route\modeltex@defroute\def\modeltex@detour{6mm}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
   \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}%
   \pgfqkeys{/modeltex/link}{#1}%
   \modeltex@resolve@shared\modeltex@lshared\modeltex@sresolved
   \modeltex@resolve@markers\modeltex@lsm\modeltex@lem\modeltex@mresolved
   \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
   \def\modeltex@tmpa{#4}%
+  \modeltex@uroute
   \edef\modeltex@dopts{modeltex link%
     \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
     \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[font=\footnotesize\sffamily,every node/.style={draw,minimum width=12mm,minimum height=6mm,fill=white},lab/.style={draw=none,fill=none,minimum height=0pt,font=\scriptsize\ttfamily}]
+  % L routes: L.0 = hv (horizontal first), L.90 = vh (vertical first)
+  \node (a1) at (0,0) {A}; \node (b1) at (2.6,-1.4) {B};
+  \modeltexLink[route=L.0,color=black,-{Stealth},line width=0.6pt]{a1.east}{b1.north}{}\node[lab] at (0.4,-1) {L.0};
+  \node (a2) at (4.6,0) {C}; \node (b2) at (7.2,-1.4) {D};
+  \modeltexLink[route=L.90,color=black,-{Stealth},line width=0.6pt]{a2.south}{b2.west}{}\node[lab] at (5.5,-1.2) {L.90};
+  % U routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright; detour= is the overshoot
+  \node (a3) at (0,-3) {E}; \node (b3) at (2.6,-3) {F};
+  \modeltexLink[route=U.-90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a3.south}{b3.south}{}\node[lab] at (1.3,-4.1) {U.-90};
+  \node (a4) at (4.6,-3) {G}; \node (b4) at (7.2,-3) {H};
+  \modeltexLink[route=U.90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a4.north}{b4.north}{}\node[lab] at (5.9,-2.3) {U.90};
+  \node (a5) at (9.4,0) {I}; \node (b5) at (9.4,-2.4) {J};
+  \modeltexLink[route=U.180,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a5.west}{b5.west}{}\node[lab] at (8.3,-1.2) {U.180};
+  \node (a6) at (11.8,0) {K}; \node (b6) at (11.8,-2.4) {L};
+  \modeltexLink[route=U.0,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a6.east}{b6.east}{}\node[lab] at (13.0,-1.2) {U.0};
+  % S/Z routes (vhv, hvh), with turn= for the middle segment; fractional and angle anchors
+  \node[minimum width=30mm,minimum height=12mm] (r) at (4,-6.6) {r};
+  \node (p1) at (0,-5) {P}; \node (p2) at (8,-5) {Q}; \node (p3) at (0.8,-8.6) {S}; \node (p4) at (7.2,-8.6) {T};
+  \modeltexLink[route=up-right-up,color=black,-{Stealth},line width=0.6pt]{p1.south}{r.north@1/3}{}\node[lab] at (1.9,-5.9) {vhv, north@1/3};
+  \modeltexLink[route=vhv,turn=.35,color=black,-{Stealth},line width=0.6pt]{p2.south}{r.north@2/3}{}\node[lab] at (6.2,-5.9) {turn=.35, north@2/3};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p3.north}{r.225}{}\node[lab] at (1.0,-7.5) {r.225};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p4.north}{r.-45}{}\node[lab] at (7.0,-7.5) {r.-45};
+  \node (z1) at (10.2,-5) {U}; \node (z2) at (13.6,-7.4) {V};
+  \modeltexLink[route=hvh,color=black,-{Stealth},line width=0.6pt]{z1.east}{z2.west}{}\node[lab] at (12.2,-5.6) {hvh};
+\end{tikzpicture}

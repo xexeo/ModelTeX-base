@@ -36,6 +36,8 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \nopostamble
 \generate{
   \file{modeltex-base-minimal.tex}{\from{modeltex-base.dtx}{minimal}}
+  \file{modeltex-base-routes.tex}{\from{modeltex-base.dtx}{routes}}
+  \file{modeltex-base-routesbw.tex}{\from{modeltex-base.dtx}{routesbw}}
   \file{modeltex-base-complex.tex}{\from{modeltex-base.dtx}{complex}}
   \file{modeltex-base-layout.tex}{\from{modeltex-base.dtx}{layout}}
   \file{modeltex-base-renderer.tex}{\from{modeltex-base.dtx}{renderer}}
@@ -283,7 +285,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %
 % \subsection{Universal Arrow-Label Keys}
 % Every connector supports \texttt{label pos} (\texttt{n}, \texttt{s}, \texttt{e},
-% \texttt{w}, \texttt{ne}, \texttt{nw}, \texttt{se}, \texttt{sw}), \texttt{label at}
+% \texttt{w}, \texttt{ne}, \texttt{nw}, \texttt{se}, \texttt{sw}, and \texttt{c} for a label centered on the line over a white patch), \texttt{label at}
 % ($0$--$1$, default \texttt{0.5}), \texttt{label align} (\texttt{center}, \texttt{left},
 % \texttt{right}, \texttt{up}, \texttt{down}), and \texttt{label rotate} (degrees).
 % Package authors install and query these keys with \DescribeMacro{\modeltexLabelInstall}\cs{modeltexLabelInstall}\marg{family},
@@ -291,6 +293,41 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \DescribeMacro{\modeltexIfLabelGiven}\cs{modeltexIfLabelGiven}\marg{yes}\marg{no},
 % \DescribeMacro{\modeltexLabelKeys}\cs{modeltexLabelKeys}, and
 % \DescribeMacro{\modeltexIfLabelPos}\cs{modeltexIfLabelPos}\marg{name}\marg{yes}\marg{no}.
+%
+% \subsection{Routes and Anchors}
+% \label{sec:routes}
+% \textbf{Contract.} \cs{modeltexLink} draws one polyline from an \emph{anchor} of the first node to an anchor of the second. The shape is chosen by \texttt{route=}; \texttt{waypoints=} overrides it with an explicit DI polyline. Everything below only adds spellings and keys, so no existing document changes meaning, and an unknown route stops with an error that lists the valid names.
+%
+% \paragraph{Routes.} \texttt{detour=}\meta{length} (default \texttt{6mm}) is the overshoot of the U routes; \texttt{turn=}\meta{0--1} (default \texttt{0.5}) places the middle segment of the Z/S routes between the anchors; \texttt{bend=} (degrees, default \texttt{20}) is used only by \texttt{curved}.
+% \begin{center}\small\begin{tabular}{@{}p{3.6cm}p{8.4cm}@{}}
+% \textbf{Route} & \textbf{Shape}\\\hline
+% \texttt{straight} & one segment (default, see \cs{modeltexDefaultRoute})\\
+% \texttt{curved} & one arc, \texttt{bend=} degrees\\
+% \texttt{hv}, \texttt{L.0}, \texttt{L.180} & L: horizontal first, then vertical\\
+% \texttt{vh}, \texttt{L.90}, \texttt{L.-90} & L: vertical first, then horizontal\\
+% \texttt{hvh}, \texttt{vhv} & Z or S with three segments; the middle one at \texttt{turn=}\\
+% \texttt{uup}, \texttt{U.90} & U that overshoots upwards by \texttt{detour=}\\
+% \texttt{udown}, \texttt{U.-90}, \texttt{U.270} & U that overshoots downwards\\
+% \texttt{uleft}, \texttt{U.180} & U that overshoots to the left\\
+% \texttt{uright}, \texttt{U.0} & U that overshoots to the right
+% \end{tabular}\end{center}
+%
+% \paragraph{Directional names.} A route can also be spelled by the direction of each segment: two or three letters of the alphabet \texttt{u r d l} (up, right, down, left) or \texttt{n e s w} (north, east, south, west), or the words \texttt{up right down left} joined by hyphens. Two letters are an L; three letters are a Z/S when the first and last directions are equal and a U when they are opposite. Thus \texttt{urd}, \texttt{nes} and \texttt{up-right-down} are the route \texttt{uup} (up, across, down); \texttt{uru} is \texttt{vhv}; \texttt{dru}, \texttt{sen} and \texttt{down-right-up} are \texttt{udown}; \texttt{rdl} is \texttt{uright}; \texttt{ur} is \texttt{vh}. There are 72 spellings in all, listed in the implementation.
+%
+% \paragraph{Anchors.} An endpoint is \meta{id} or \meta{id}\texttt{.}\meta{where}:
+% \begin{center}\small\begin{tabular}{@{}p{5cm}p{7cm}@{}}
+% \textbf{Form} & \textbf{Meaning}\\\hline
+% \texttt{north} \texttt{n} \texttt{up}, \texttt{south} \texttt{s} \texttt{down}, \texttt{east} \texttt{e} \texttt{right}, \texttt{west} \texttt{w} \texttt{left} & middle of that side\\
+% \texttt{ne}, \texttt{nw}, \texttt{se}, \texttt{sw} & corners\\
+% \meta{degrees}: \texttt{45}, \texttt{-90}, \texttt{225} & the border point at that angle (\texttt{east} is \texttt{0}, \texttt{north} is \texttt{90})\\
+% \meta{side}\texttt{@}\meta{f}: \texttt{north@1/3}, \texttt{south@1/3}, \texttt{east@.25}, \texttt{west@.75} & the point at fraction \meta{f} (a number or a quotient) along that side, from the left corner (the top corner for \texttt{east} and \texttt{west}); arrows that enter one side use different fractions, such as \texttt{1/3} and \texttt{2/3}. The fraction moves along the straight segment between the two corner anchors of that side (\texttt{north west} and \texttt{north east} for \texttt{north}), so it follows the real border only for boxes; on a circle, ellipse or triangle it moves along that chord, and the angle form is the right choice. It needs a side name: \texttt{a.60@1/3} is not valid
+% \end{tabular}\end{center}
+%
+% \paragraph{Example.} The first rows show the L and U routes in all directions; below them the Z/S routes with \texttt{turn=}, the fractional anchors and the angle anchors. The second figure is the same drawing in strict black and white, ready for print.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-routes.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-routes.tex}}\end{center}
+% \begin{center}\diagramfit{\begingroup\color{black}\input{modeltex-base-routesbw.tex}\endgroup}\end{center}
 %
 % \subsection{DC Geometry Keys and Immediate Drawing Primitives}
 % \begin{description}
@@ -304,7 +341,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %     \texttt{rounded corners} and \texttt{key=value} pairs).
 %   \item[] \DescribeMacro{\modeltexLink}\cs{modeltexLink}\oarg{keys}\marg{from}\marg{to}\marg{label}\par
 %     Draws a directed connector styled with \texttt{modeltex link}. Supported keys:
-%     \texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh} (default from \cs{modeltexDefaultRoute}),
+%     \texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh\textbar{}hvh\textbar{}vhv\textbar{}uup\textbar{}udown\textbar{}uleft\textbar{}uright} (\texttt{hv} and \texttt{vh} are the two L routes, \texttt{hvh} and \texttt{vhv} the two Z routes, and \texttt{uup}, \texttt{udown}, \texttt{uleft}, \texttt{uright} the four U routes, with \texttt{detour=} the distance past the nearer anchor, default 6mm) (default from \cs{modeltexDefaultRoute}),
 %     \texttt{bend=}\meta{deg} (default \texttt{20}),
 %     \texttt{waypoints=}\meta{\{(x1,y1),(x2,y2),\dots\}} (exact DI polyline through listed
 %     coordinates, overriding \texttt{route=}),
@@ -509,6 +546,60 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \part{Implementation}
 %
 % \iffalse
+%<*routes>
+\begin{tikzpicture}[font=\footnotesize\sffamily,every node/.style={draw,minimum width=12mm,minimum height=6mm,fill=white},lab/.style={draw=none,fill=none,minimum height=0pt,font=\scriptsize\ttfamily}]
+  % L routes: L.0 = hv (horizontal first), L.90 = vh (vertical first)
+  \node (a1) at (0,0) {A}; \node (b1) at (2.6,-1.4) {B};
+  \modeltexLink[route=L.0,color=red!70!black,-{Stealth}]{a1.east}{b1.north}{}\node[lab] at (0.4,-1) {L.0};
+  \node (a2) at (4.6,0) {C}; \node (b2) at (7.2,-1.4) {D};
+  \modeltexLink[route=L.90,color=red!70!black,-{Stealth}]{a2.south}{b2.west}{}\node[lab] at (5.5,-1.2) {L.90};
+  % U routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright; detour= is the overshoot
+  \node (a3) at (0,-3) {E}; \node (b3) at (2.6,-3) {F};
+  \modeltexLink[route=U.-90,detour=5mm,color=blue!70!black,-{Stealth}]{a3.south}{b3.south}{}\node[lab] at (1.3,-4.1) {U.-90};
+  \node (a4) at (4.6,-3) {G}; \node (b4) at (7.2,-3) {H};
+  \modeltexLink[route=U.90,detour=5mm,color=blue!70!black,-{Stealth}]{a4.north}{b4.north}{}\node[lab] at (5.9,-2.3) {U.90};
+  \node (a5) at (9.4,0) {I}; \node (b5) at (9.4,-2.4) {J};
+  \modeltexLink[route=U.180,detour=5mm,color=blue!70!black,-{Stealth}]{a5.west}{b5.west}{}\node[lab] at (8.3,-1.2) {U.180};
+  \node (a6) at (11.8,0) {K}; \node (b6) at (11.8,-2.4) {L};
+  \modeltexLink[route=U.0,detour=5mm,color=blue!70!black,-{Stealth}]{a6.east}{b6.east}{}\node[lab] at (13.0,-1.2) {U.0};
+  % S/Z routes (vhv, hvh), with turn= for the middle segment; fractional and angle anchors
+  \node[minimum width=30mm,minimum height=12mm] (r) at (4,-6.6) {r};
+  \node (p1) at (0,-5) {P}; \node (p2) at (8,-5) {Q}; \node (p3) at (0.8,-8.6) {S}; \node (p4) at (7.2,-8.6) {T};
+  \modeltexLink[route=up-right-up,color=green!45!black,-{Stealth}]{p1.south}{r.north@1/3}{}\node[lab] at (1.9,-5.9) {vhv, north@1/3};
+  \modeltexLink[route=vhv,turn=.35,color=green!45!black,-{Stealth}]{p2.south}{r.north@2/3}{}\node[lab] at (6.2,-5.9) {turn=.35, north@2/3};
+  \modeltexLink[color=green!45!black,-{Stealth}]{p3.north}{r.225}{}\node[lab] at (1.0,-7.5) {r.225};
+  \modeltexLink[color=green!45!black,-{Stealth}]{p4.north}{r.-45}{}\node[lab] at (7.0,-7.5) {r.-45};
+  \node (z1) at (10.2,-5) {U}; \node (z2) at (13.6,-7.4) {V};
+  \modeltexLink[route=hvh,color=green!45!black,-{Stealth}]{z1.east}{z2.west}{}\node[lab] at (12.2,-5.6) {hvh};
+\end{tikzpicture}
+%</routes>
+%<*routesbw>
+\begin{tikzpicture}[font=\footnotesize\sffamily,every node/.style={draw,minimum width=12mm,minimum height=6mm,fill=white},lab/.style={draw=none,fill=none,minimum height=0pt,font=\scriptsize\ttfamily}]
+  % L routes: L.0 = hv (horizontal first), L.90 = vh (vertical first)
+  \node (a1) at (0,0) {A}; \node (b1) at (2.6,-1.4) {B};
+  \modeltexLink[route=L.0,color=black,-{Stealth},line width=0.6pt]{a1.east}{b1.north}{}\node[lab] at (0.4,-1) {L.0};
+  \node (a2) at (4.6,0) {C}; \node (b2) at (7.2,-1.4) {D};
+  \modeltexLink[route=L.90,color=black,-{Stealth},line width=0.6pt]{a2.south}{b2.west}{}\node[lab] at (5.5,-1.2) {L.90};
+  % U routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright; detour= is the overshoot
+  \node (a3) at (0,-3) {E}; \node (b3) at (2.6,-3) {F};
+  \modeltexLink[route=U.-90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a3.south}{b3.south}{}\node[lab] at (1.3,-4.1) {U.-90};
+  \node (a4) at (4.6,-3) {G}; \node (b4) at (7.2,-3) {H};
+  \modeltexLink[route=U.90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a4.north}{b4.north}{}\node[lab] at (5.9,-2.3) {U.90};
+  \node (a5) at (9.4,0) {I}; \node (b5) at (9.4,-2.4) {J};
+  \modeltexLink[route=U.180,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a5.west}{b5.west}{}\node[lab] at (8.3,-1.2) {U.180};
+  \node (a6) at (11.8,0) {K}; \node (b6) at (11.8,-2.4) {L};
+  \modeltexLink[route=U.0,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a6.east}{b6.east}{}\node[lab] at (13.0,-1.2) {U.0};
+  % S/Z routes (vhv, hvh), with turn= for the middle segment; fractional and angle anchors
+  \node[minimum width=30mm,minimum height=12mm] (r) at (4,-6.6) {r};
+  \node (p1) at (0,-5) {P}; \node (p2) at (8,-5) {Q}; \node (p3) at (0.8,-8.6) {S}; \node (p4) at (7.2,-8.6) {T};
+  \modeltexLink[route=up-right-up,color=black,-{Stealth},line width=0.6pt]{p1.south}{r.north@1/3}{}\node[lab] at (1.9,-5.9) {vhv, north@1/3};
+  \modeltexLink[route=vhv,turn=.35,color=black,-{Stealth},line width=0.6pt]{p2.south}{r.north@2/3}{}\node[lab] at (6.2,-5.9) {turn=.35, north@2/3};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p3.north}{r.225}{}\node[lab] at (1.0,-7.5) {r.225};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p4.north}{r.-45}{}\node[lab] at (7.0,-7.5) {r.-45};
+  \node (z1) at (10.2,-5) {U}; \node (z2) at (13.6,-7.4) {V};
+  \modeltexLink[route=hvh,color=black,-{Stealth},line width=0.6pt]{z1.east}{z2.west}{}\node[lab] at (12.2,-5.6) {hvh};
+\end{tikzpicture}
+%</routesbw>
 %<*minimal>
 \begin{modeltexview}
   \ModelTeXViewEdge{arrow}{send}{request.e}{review.w}{submit}
@@ -884,6 +975,90 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
 \end{tikzpicture}
 \typeout{MODELTeX TEST orthogonal passed}
+% 10. label pos=c centers the label on the line, over a white patch.
+\makeatletter
+\modeltexLabelReset\modeltex@setpos{c}
+\ifx\modeltex@lposname\@empty\PackageError{modeltex-test}{label pos=c rejected}{}\fi
+\ifx\modeltex@lpos\@empty\PackageError{modeltex-test}{label pos=c has no style}{}\fi
+\modeltexLabelReset
+\makeatother
+\typeout{BASE TEST label pos c passed}
+% 11. U routes: the detour is on the named side, at distance detour from the nearer extreme.
+\newcommand\ModelTeXTestU[3]{%
+  \begin{tikzpicture}
+    \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{ua}{ub}{}%
+    \path let \p1=(modeltex@ua), \p2=(modeltex@ub) in \pgfextra{%
+      \pgfmathsetmacro\Ugx{\x1/1pt}\pgfmathsetmacro\Ugy{\y1/1pt}\xdef\Ugx{\Ugx}\xdef\Ugy{\Ugy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Ugx-(#2))<0.5 && abs(\Ugy-(#3))<0.5 ? 1 : 0}%
+  \ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{U route #1 is wrong: got (\Ugx,\Ugy) expected (#2,#3)}{}\fi}
+\ModelTeXTestU{udown}{0}{-14.23}
+\ModelTeXTestU{uup}{0}{(1*28.4527)+14.23}
+\ModelTeXTestU{uleft}{-14.23}{0}
+\ModelTeXTestU{uright}{(3*28.4527)+14.23}{0}
+\typeout{BASE TEST u routes passed}
+% 12. Anchors by angle and by direction word: east/right = 0, north/up = 90, a.45 passes through.
+\begin{tikzpicture}
+  \node[draw,minimum size=10mm] (an) at (0,0) {};
+  \foreach \a/\b in {east/right,north/up,west/left,south/down,east/0,north/90} {%
+    \modeltexAnchor\ModelTeXAa{an.\a}\modeltexAnchor\ModelTeXAb{an.\b}%
+    \path let \p1=(\ModelTeXAa), \p2=(\ModelTeXAb) in \pgfextra{%
+      \pgfmathparse{abs(\x1-\x2)+abs(\y1-\y2)<0.5pt ? 1 : 0}%
+      \ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Anchor \a\space and \b\space differ}{}\fi};}
+\end{tikzpicture}\par
+\typeout{BASE TEST angle anchors passed}
+% 13. Rotated routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright, L.0 = hv, L.90 = vh.
+\begin{tikzpicture}
+  \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+  \modeltexLink[route=U.-90,detour=5mm]{ua}{ub}{}
+  \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Uy{\y1/1pt}\xdef\Uy{\Uy}};
+  \modeltexLink[route=L.90]{ua}{ub}{}
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Uy+14.23)<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{Route U.-90 did not behave as udown}{}\fi
+\typeout{BASE TEST rotated routes passed}
+% 14. Fractional anchors: id.north@1/3 is one third along the top edge from the left.
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fr) at (0,0) {};
+  \modeltexAnchor\FrA{fr.north@1/3}\modeltexAnchor\FrB{fr.east@1/4}\modeltexAnchor\FrC{fr.south@0}
+  \path let \p1=(\FrA), \p2=(\FrB), \p3=(\FrC), \p4=(fr.south west) in \pgfextra{%
+    \pgfmathsetmacro\FrAx{\x1/1pt}\pgfmathsetmacro\FrAy{\y1/1pt}\pgfmathsetmacro\FrBy{\y2/1pt}\pgfmathsetmacro\FrCx{abs(\x3-\x4)/1pt}%
+    \xdef\FrAx{\FrAx}\xdef\FrAy{\FrAy}\xdef\FrBy{\FrBy}\xdef\FrCx{\FrCx}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\FrAx-(-14.2264))<0.5 && abs(\FrAy-14.2264)<0.5 && abs(\FrBy-(7.1132))<0.5 && \FrCx<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Fractional anchors wrong: \FrAx,\FrAy,\FrBy,\FrCx}{}\fi
+\typeout{BASE TEST fractional anchors passed}
+% 16. Fractions on the other sides and angle anchors on the four axes.
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fq) at (0,0) {};
+  \modeltexAnchor\FqS{fq.south@1/3}\modeltexAnchor\FqW{fq.west@.25}\modeltexAnchor\FqE{fq.0}\modeltexAnchor\FqD{fq.-90}\modeltexAnchor\FqEe{fq.east}\modeltexAnchor\FqSs{fq.south}
+  \path let \p1=(\FqS), \p2=(\FqW), \p3=(\FqE), \p4=(\FqEe), \p5=(\FqD), \p6=(\FqSs) in \pgfextra{%
+    \pgfmathsetmacro\Fa{\x1/1pt}\pgfmathsetmacro\Fb{\y1/1pt}\pgfmathsetmacro\Fc{\x2/1pt}\pgfmathsetmacro\Fd{\y2/1pt}%
+    \pgfmathsetmacro\Fe{abs(\x3-\x4)+abs(\y3-\y4)+abs(\x5-\x6)+abs(\y5-\y6)}%
+    \xdef\Fa{\Fa}\xdef\Fb{\Fb}\xdef\Fc{\Fc}\xdef\Fd{\Fd}\xdef\Fe{\Fe}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Fa-(-14.2264))<0.5 && abs(\Fb+14.23)<0.5 && abs(\Fc-(-42.68))<0.5 && abs(\Fd-7.11)<0.5 && \Fe<0.6 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Side fractions/axis angles wrong: \Fa,\Fb;\Fc,\Fd;\Fe}{}\fi
+\typeout{BASE TEST south west angle axes passed}
+% 15. Directional routes: each letter is the direction of one segment (u r d l = n e s w, or
+% the words up right down left joined by hyphens); urd = nes = up-right-down is the U route uup.
+\newcommand\ModelTeXTestDir[2]{%
+  \begin{tikzpicture}
+    \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{da}{db}{}%
+    \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Dy{\y1/1pt}\xdef\Dy{\Dy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Dy-(#2))<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{Directional route #1: corner y is \Dy, expected #2}{}\fi}
+\ModelTeXTestDir{urd}{42.68}\ModelTeXTestDir{nes}{42.68}\ModelTeXTestDir{up-right-down}{42.68}
+\ModelTeXTestDir{dru}{-14.23}\ModelTeXTestDir{sen}{-14.23}\ModelTeXTestDir{down-right-up}{-14.23}
+\begin{tikzpicture}
+  \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+  \modeltexLink[route=nen]{da}{db}{}\modeltexLink[route=uru]{da}{db}{}\modeltexLink[route=ne]{da}{db}{}\modeltexLink[route=ru]{da}{db}{}
+\end{tikzpicture}\par
+\typeout{BASE TEST directional routes passed}
 \end{document}
 %</test>
 % \fi
@@ -899,7 +1074,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/20 v0.6.5 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/22 v0.7.0 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -939,6 +1114,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
 \def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
 \def\modeltex@pos@se{below right}\def\modeltex@pos@sw{below left}
+\def\modeltex@pos@c{fill=white,inner sep=2pt}% on the line, over a white patch
 \def\modeltex@align@center{anchor=center}\def\modeltex@align@left{anchor=east}
 \def\modeltex@align@right{anchor=west}\def\modeltex@align@up{anchor=south}
 \def\modeltex@align@down{anchor=north}
@@ -949,7 +1125,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \def\modeltex@lalign{}\def\modeltex@lrot{}}
 \newcommand\modeltex@setpos[1]{%
   \@ifundefined{modeltex@pos@#1}%
-    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw)}{}}%
+    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw, c)}{}}%
     {\def\modeltex@lposname{#1}%
      \expandafter\let\expandafter\modeltex@lpos\csname modeltex@pos@#1\endcsname}}
 \newcommand\modeltex@setalign[1]{%
@@ -1003,13 +1179,90 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \fi}
 \def\modeltex@defroute{straight}
 \newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
-\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
+\def\modeltex@detour{6mm}\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
 \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}
-\newcommand\modeltex@setroute[1]{\def\modeltex@route{#1}}
+% Directional routes: each letter is the direction of one segment, in the alphabet u r d l or
+% n e s w, or the words up right down left joined by hyphens; a two-letter name is an L route and
+% a three-letter name a Z (same first and last direction) or U (opposite) route. The table maps
+% every spelling to the canonical route name; \modeltex@setroute applies it.
+\expandafter\def\csname modeltex@alias@ur\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ne\endcsname{vh}
+\expandafter\def\csname modeltex@alias@nw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ul\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ru\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@en\endcsname{hv}
+\expandafter\def\csname modeltex@alias@es\endcsname{hv}
+\expandafter\def\csname modeltex@alias@rd\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@se\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dr\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dl\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@sw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@left-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@wn\endcsname{hv}
+\expandafter\def\csname modeltex@alias@lu\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ld\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ws\endcsname{hv}
+\expandafter\def\csname modeltex@alias@left-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@up-right-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nen\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@uru\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nes\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-right-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@urd\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-left-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ulu\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nwn\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@up-left-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@uld\endcsname{uup}
+\expandafter\def\csname modeltex@alias@nws\endcsname{uup}
+\expandafter\def\csname modeltex@alias@right-up-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@ene\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rur\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rul\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-up-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@enw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@ese\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@right-down-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdr\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdl\endcsname{uright}
+\expandafter\def\csname modeltex@alias@esw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-down-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@dru\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-right-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@sen\endcsname{udown}
+\expandafter\def\csname modeltex@alias@drd\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-right-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ses\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-left-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@dlu\endcsname{udown}
+\expandafter\def\csname modeltex@alias@swn\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-left-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@sws\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@dld\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@lur\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wne\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@left-up-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@lul\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wnw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-up-left\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldr\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wse\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldl\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wsw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-left\endcsname{hvh}
+\newcommand\modeltex@setroute[1]{\@ifundefined{modeltex@alias@#1}{\def\modeltex@route{#1}}{\edef\modeltex@route{\csname modeltex@alias@#1\endcsname}}}
 \pgfqkeys{/modeltex/link}{%
   route/.code={\modeltex@setroute{#1}},
   bend/.store in=\modeltex@bend,
   turn/.store in=\modeltex@turn,
+  detour/.store in=\modeltex@detour,
   waypoints/.store in=\modeltex@lwp,
   shared style/.store in=\modeltex@lshared,
   start marker/.store in=\modeltex@lsm,
@@ -1020,12 +1273,35 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \modeltexLabelInstall{/modeltex/link}
 \def\modeltex@path{%
   \@ifundefined{modeltex@r@\modeltex@route}%
-    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv)}{}--}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv, uup, udown, uleft, uright)}{}--}%
     {\csname modeltex@r@\modeltex@route\endcsname}}
 \def\modeltex@r@straight{--}
 \def\modeltex@r@curved{to[bend left=\modeltex@bend]}
 \def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+% U routes: leave the first anchor towards the named side, run past the nearer extreme of
+% the two anchors by \modeltex@detour, and come back to the second anchor. They compute two
+% named corner coordinates and hand them to the waypoint machinery, so every route is in the
+% end a DI polyline. Called by \modeltexLink; example: route=udown,detour=8mm.
+\def\modeltex@ucorner#1#2#3{\path let \p1=(\modeltex@fa), \p2=(\modeltex@fb) in
+  coordinate (modeltex@ua) at (#1) coordinate (modeltex@ub) at (#2);\def\modeltex@lwp{(modeltex@ua),(modeltex@ub)}}
+\expandafter\def\csname modeltex@u@udown\endcsname{\modeltex@ucorner{\x1,{min(\y1,\y2)-\modeltex@detour}}{\x2,{min(\y1,\y2)-\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uup\endcsname{\modeltex@ucorner{\x1,{max(\y1,\y2)+\modeltex@detour}}{\x2,{max(\y1,\y2)+\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uleft\endcsname{\modeltex@ucorner{{min(\x1,\x2)-\modeltex@detour},\y1}{{min(\x1,\x2)-\modeltex@detour},\y2}{}}
+\expandafter\def\csname modeltex@u@uright\endcsname{\modeltex@ucorner{{max(\x1,\x2)+\modeltex@detour},\y1}{{max(\x1,\x2)+\modeltex@detour},\y2}{}}
+% Rotated forms: U.<angle> opens towards the angle (0 east, 90 north, 180 west, -90 south) and
+% L.0, L.90 are the horizontal-first and vertical-first L; the names above stay as aliases.
+\expandafter\let\csname modeltex@u@U.90\expandafter\endcsname\csname modeltex@u@uup\endcsname
+\expandafter\let\csname modeltex@u@U.-90\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.270\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.180\expandafter\endcsname\csname modeltex@u@uleft\endcsname
+\expandafter\let\csname modeltex@u@U.0\expandafter\endcsname\csname modeltex@u@uright\endcsname
+\expandafter\def\csname modeltex@r@L.0\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.180\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.90\endcsname{|-}
+\expandafter\def\csname modeltex@r@L.-90\endcsname{|-}
+\def\modeltex@uroute{\@ifundefined{modeltex@u@\modeltex@route}{}{\csname modeltex@u@\modeltex@route\endcsname}}
 \def\modeltex@rt@hvh{hvh}\def\modeltex@rt@vhv{vhv}
+\def\modeltex@an@right{east}\def\modeltex@an@left{west}\def\modeltex@an@up{north}\def\modeltex@an@down{south}
 \def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
 \def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
 \def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
@@ -1033,18 +1309,45 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \def\modeltex@tmpb{#3}%
   \ifx\modeltex@tmpb\@empty\edef#1{#2}\else
     \@ifundefined{modeltex@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname modeltex@an@#3\endcsname}}\fi}
-\newcommand\modeltexAnchor[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil}
+% Fractional anchor: id.side@f is the point at fraction f (a number or a quotient such as 1/3)
+% along that side, from the left corner (top corner for east and west) to the right one.
+% It becomes a coordinate named modeltex@fc<n>, placed with calc between two corner anchors, so every
+% command that takes an anchor accepts it; without @ the behaviour is unchanged.
+\newcount\modeltex@atcount\def\modeltex@atset#1#2{\def\modeltex@atbase{#1}\def\modeltex@atfrac{#2}}
+% The @ typed by the user has category 12, so the delimiter is read with that category.
+\begingroup\catcode`\@=12
+\expandafter\gdef\csname modeltex@atchk\endcsname#1@#2@#3\relax{\csname modeltex@atset\endcsname{#1}{#2}}
+\endgroup
+\def\modeltex@atcorner@north{north west}\def\modeltex@atcorner@Nnorth{north east}
+\def\modeltex@atcorner@south{south west}\def\modeltex@atcorner@Nsouth{south east}
+\def\modeltex@atcorner@east{north east}\def\modeltex@atcorner@Neast{south east}
+\def\modeltex@atcorner@west{north west}\def\modeltex@atcorner@Nwest{south west}
+\def\modeltex@atexpr#1.#2.#3\@nil{%
+  \@ifundefined{modeltex@an@#2}{\def\modeltex@atside{#2}}{\edef\modeltex@atside{\csname modeltex@an@#2\endcsname}}%
+  \pgfmathparse{\modeltex@atfrac}\edef\modeltex@atnum{\pgfmathresult}%
+  \global\advance\modeltex@atcount by 1
+  \edef\modeltex@tmpc{modeltex@fc\the\modeltex@atcount}%
+  \edef\modeltex@tmpe{\noexpand\coordinate (\modeltex@tmpc) at ($(#1.\csname modeltex@atcorner@\modeltex@atside\endcsname)!\modeltex@atnum!(#1.\csname modeltex@atcorner@N\modeltex@atside\endcsname)$);}\modeltex@tmpe}
+\newcommand\modeltexAnchor[2]{%
+  \def\modeltex@atfrac{}\edef\modeltex@tmpe{\noexpand\csname modeltex@atchk\endcsname\unexpanded{#2}\string @\string @\noexpand\relax}\modeltex@tmpe
+  \ifx\modeltex@atfrac\@empty
+    \edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil
+  \else
+    \edef\modeltex@tmpd{\modeltex@atbase..}\expandafter\modeltex@atexpr\modeltex@tmpd\@nil
+    \let#1\modeltex@tmpc
+  \fi}
 \def\modeltex@ansplname#1#2.#3\@nil{\edef#1{#2}}
 \newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
 \newcommand\modeltexLink[4][]{%
   \begingroup
-  \let\modeltex@route\modeltex@defroute\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
+  \let\modeltex@route\modeltex@defroute\def\modeltex@detour{6mm}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
   \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}%
   \pgfqkeys{/modeltex/link}{#1}%
   \modeltex@resolve@shared\modeltex@lshared\modeltex@sresolved
   \modeltex@resolve@markers\modeltex@lsm\modeltex@lem\modeltex@mresolved
   \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
   \def\modeltex@tmpa{#4}%
+  \modeltex@uroute
   \edef\modeltex@dopts{modeltex link%
     \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
     \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi

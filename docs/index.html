@@ -21,6 +21,7 @@
       <nav class="nav-links">
         <a href="#overview">Overview</a>
         <a href="#languages">Examples</a>
+        <a href="#routes">Routes</a>
         <a href="#install">Install</a>
         <a href="#modeltex-family-prefooter">Family</a>
         <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
@@ -109,6 +110,27 @@
       </div>
     </section>
 
+    <section id="routes">
+      <div class="wrap">
+        <h2 class="sec-title">Orthogonal routes and precise anchors</h2>
+        <p class="sec-sub">L, U and Z/S routes in every direction, and anchors by angle or by fraction of a side. All additions are compatible with existing documents.</p>
+        <div class="cards-3">
+          <article class="card"><h3>Routes</h3><p><code>L.0</code>/<code>L.90</code> (or <code>hv</code>/<code>vh</code>), <code>U.90</code>, <code>U.-90</code>, <code>U.180</code>, <code>U.0</code> (<code>detour=</code> sets the overshoot) and <code>hvh</code>/<code>vhv</code> (<code>turn=</code> moves the middle segment). A route can also be spelled by the direction of each segment: <code>urd</code>, <code>nes</code> and <code>up-right-down</code> are the same U route.</p></article>
+          <article class="card"><h3>Anchors</h3><p><code>north</code>, <code>n</code>, <code>up</code> and the other sides and corners; angles such as <code>r.225</code> or <code>r.-45</code>; and fractions of a side, such as <code>north@1/3</code> and <code>south@2/3</code>, so that several arrows can enter one side at equal distances. The fraction needs a side name: <code>a.60@1/3</code> is not valid.</p></article>
+        </div>
+        <article class="gallery-card gallery-wide">
+          <h3>Colour version</h3>
+          <figure class="fig"><img src="gallery/routes.png" alt="Routes and anchors: L, U and Z/S routes, angle anchors and fractional anchors"></figure>
+          <p><a href="gallery/routes.tex">Download the complete LaTeX example</a></p>
+        </article>
+        <article class="gallery-card gallery-wide">
+          <h3>Strict black and white, ready for print</h3>
+          <figure class="fig"><img src="gallery/routesbw.png" alt="The same drawing in black and white"></figure>
+          <p><a href="gallery/routesbw.tex">Download the complete LaTeX example</a></p>
+        </article>
+      </div>
+    </section>
+
     <section class="alt" id="install">
       <div class="wrap">
         <h2 class="sec-title">Install and extend</h2>
@@ -135,6 +157,18 @@ lualatex modeltex-base-tests.tex</code></pre>
   \BasicNode[at={(4,0)}]{out}{Output}
   \BasicEdge{send}{in.e}{out.w}{data}
 \end{basicdiagram}</code></pre>
+      </div>
+    </section>
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">References, Standards &amp; Tools</h2>
+        <ul>
+          <li><a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG Diagram Definition (DD) 1.1</a></li>
+          <li><a href="https://tikz.dev/" target="_blank" rel="noopener">PGF/TikZ manual</a></li>
+          <li><a href="https://www.ctan.org/pkg/pgf" target="_blank" rel="noopener">PGF/TikZ — CTAN</a></li>
+          <li><a href="https://www.ctan.org/pkg/docstrip" target="_blank" rel="noopener">DocStrip — CTAN</a></li>
+          <li><a href="https://xexeo.github.io/ModelTeX/" target="_blank" rel="noopener">ModelTeX</a></li>
+        </ul>
       </div>
     </section>
   </main>

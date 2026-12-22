@@ -223,4 +223,80 @@
   \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
 \end{tikzpicture}
 \typeout{MODELTeX TEST orthogonal passed}
+\makeatletter
+\modeltexLabelReset\modeltex@setpos{c}
+\ifx\modeltex@lposname\@empty\PackageError{modeltex-test}{label pos=c rejected}{}\fi
+\ifx\modeltex@lpos\@empty\PackageError{modeltex-test}{label pos=c has no style}{}\fi
+\modeltexLabelReset
+\makeatother
+\typeout{BASE TEST label pos c passed}
+\newcommand\ModelTeXTestU[3]{%
+  \begin{tikzpicture}
+    \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{ua}{ub}{}%
+    \path let \p1=(modeltex@ua), \p2=(modeltex@ub) in \pgfextra{%
+      \pgfmathsetmacro\Ugx{\x1/1pt}\pgfmathsetmacro\Ugy{\y1/1pt}\xdef\Ugx{\Ugx}\xdef\Ugy{\Ugy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Ugx-(#2))<0.5 && abs(\Ugy-(#3))<0.5 ? 1 : 0}%
+  \ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{U route #1 is wrong: got (\Ugx,\Ugy) expected (#2,#3)}{}\fi}
+\ModelTeXTestU{udown}{0}{-14.23}
+\ModelTeXTestU{uup}{0}{(1*28.4527)+14.23}
+\ModelTeXTestU{uleft}{-14.23}{0}
+\ModelTeXTestU{uright}{(3*28.4527)+14.23}{0}
+\typeout{BASE TEST u routes passed}
+\begin{tikzpicture}
+  \node[draw,minimum size=10mm] (an) at (0,0) {};
+  \foreach \a/\b in {east/right,north/up,west/left,south/down,east/0,north/90} {%
+    \modeltexAnchor\ModelTeXAa{an.\a}\modeltexAnchor\ModelTeXAb{an.\b}%
+    \path let \p1=(\ModelTeXAa), \p2=(\ModelTeXAb) in \pgfextra{%
+      \pgfmathparse{abs(\x1-\x2)+abs(\y1-\y2)<0.5pt ? 1 : 0}%
+      \ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Anchor \a\space and \b\space differ}{}\fi};}
+\end{tikzpicture}\par
+\typeout{BASE TEST angle anchors passed}
+\begin{tikzpicture}
+  \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+  \modeltexLink[route=U.-90,detour=5mm]{ua}{ub}{}
+  \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Uy{\y1/1pt}\xdef\Uy{\Uy}};
+  \modeltexLink[route=L.90]{ua}{ub}{}
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Uy+14.23)<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{Route U.-90 did not behave as udown}{}\fi
+\typeout{BASE TEST rotated routes passed}
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fr) at (0,0) {};
+  \modeltexAnchor\FrA{fr.north@1/3}\modeltexAnchor\FrB{fr.east@1/4}\modeltexAnchor\FrC{fr.south@0}
+  \path let \p1=(\FrA), \p2=(\FrB), \p3=(\FrC), \p4=(fr.south west) in \pgfextra{%
+    \pgfmathsetmacro\FrAx{\x1/1pt}\pgfmathsetmacro\FrAy{\y1/1pt}\pgfmathsetmacro\FrBy{\y2/1pt}\pgfmathsetmacro\FrCx{abs(\x3-\x4)/1pt}%
+    \xdef\FrAx{\FrAx}\xdef\FrAy{\FrAy}\xdef\FrBy{\FrBy}\xdef\FrCx{\FrCx}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\FrAx-(-14.2264))<0.5 && abs(\FrAy-14.2264)<0.5 && abs(\FrBy-(7.1132))<0.5 && \FrCx<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Fractional anchors wrong: \FrAx,\FrAy,\FrBy,\FrCx}{}\fi
+\typeout{BASE TEST fractional anchors passed}
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fq) at (0,0) {};
+  \modeltexAnchor\FqS{fq.south@1/3}\modeltexAnchor\FqW{fq.west@.25}\modeltexAnchor\FqE{fq.0}\modeltexAnchor\FqD{fq.-90}\modeltexAnchor\FqEe{fq.east}\modeltexAnchor\FqSs{fq.south}
+  \path let \p1=(\FqS), \p2=(\FqW), \p3=(\FqE), \p4=(\FqEe), \p5=(\FqD), \p6=(\FqSs) in \pgfextra{%
+    \pgfmathsetmacro\Fa{\x1/1pt}\pgfmathsetmacro\Fb{\y1/1pt}\pgfmathsetmacro\Fc{\x2/1pt}\pgfmathsetmacro\Fd{\y2/1pt}%
+    \pgfmathsetmacro\Fe{abs(\x3-\x4)+abs(\y3-\y4)+abs(\x5-\x6)+abs(\y5-\y6)}%
+    \xdef\Fa{\Fa}\xdef\Fb{\Fb}\xdef\Fc{\Fc}\xdef\Fd{\Fd}\xdef\Fe{\Fe}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Fa-(-14.2264))<0.5 && abs(\Fb+14.23)<0.5 && abs(\Fc-(-42.68))<0.5 && abs(\Fd-7.11)<0.5 && \Fe<0.6 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Side fractions/axis angles wrong: \Fa,\Fb;\Fc,\Fd;\Fe}{}\fi
+\typeout{BASE TEST south west angle axes passed}
+\newcommand\ModelTeXTestDir[2]{%
+  \begin{tikzpicture}
+    \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{da}{db}{}%
+    \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Dy{\y1/1pt}\xdef\Dy{\Dy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Dy-(#2))<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{Directional route #1: corner y is \Dy, expected #2}{}\fi}
+\ModelTeXTestDir{urd}{42.68}\ModelTeXTestDir{nes}{42.68}\ModelTeXTestDir{up-right-down}{42.68}
+\ModelTeXTestDir{dru}{-14.23}\ModelTeXTestDir{sen}{-14.23}\ModelTeXTestDir{down-right-up}{-14.23}
+\begin{tikzpicture}
+  \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+  \modeltexLink[route=nen]{da}{db}{}\modeltexLink[route=uru]{da}{db}{}\modeltexLink[route=ne]{da}{db}{}\modeltexLink[route=ru]{da}{db}{}
+\end{tikzpicture}\par
+\typeout{BASE TEST directional routes passed}
 \end{document}
