@@ -7,12 +7,12 @@
 %% modeltex-base.dtx  (with options: `package')
 %% 
 %% modeltex-base -- OMG Diagram Definition 1.1 core for the ModelTeX packages
-%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
+%% Copyright (C) 2026 Geraldo Xexéo
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/22 v0.7.0 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/26 v0.7.1 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -786,6 +786,18 @@
           {\__modeltex_draw_connector:nnnnnn {#2}{#3}{##1}{##2}{##3}{##4}}
       }
   }
+\cs_new_protected:Npn \__modeltex_place_coord:nn #1#2
+  { \coordinate (#2) at #1; }
+\cs_generate_variant:Nn \__modeltex_place_coord:nn { en }
+\NewDocumentCommand \ModelTeXPlaceCoordinate {m m}
+  { \__modeltex_place_coord:en {#1} {#2} }
+\NewDocumentCommand \ModelTeXBeginShiftedScope {O{} m}
+  {
+    \__modeltex_place_coord:en {#2} {modeltex@shift}
+    \begin{scope}[shift={(modeltex@shift)},#1]
+  }
+\NewDocumentCommand \ModelTeXEndShiftedScope {}
+  { \end{scope} }
 \ExplSyntaxOff
 \endinput
 %%

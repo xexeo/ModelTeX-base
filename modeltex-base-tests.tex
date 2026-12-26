@@ -299,4 +299,16 @@
   \modeltexLink[route=nen]{da}{db}{}\modeltexLink[route=uru]{da}{db}{}\modeltexLink[route=ne]{da}{db}{}\modeltexLink[route=ru]{da}{db}{}
 \end{tikzpicture}\par
 \typeout{BASE TEST directional routes passed}
+
+\begin{tikzpicture}
+  \def\ModelTeXTestPtA{(0,0)}\def\ModelTeXTestPtB{(2.5,1.2)}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtA}{pA}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtB}{pB}
+  \draw (pA) -- (pB);
+  \ModelTeXBeginShiftedScope{\ModelTeXTestPtB}
+    \coordinate (pC) at (1,0);
+  \ModelTeXEndShiftedScope
+  \draw (pB) -- (pC);
+\end{tikzpicture}\par
+\typeout{BASE TEST expanded coordinates passed}
 \end{document}
